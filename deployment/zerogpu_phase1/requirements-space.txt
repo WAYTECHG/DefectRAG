@@ -1,5 +1,5 @@
 --extra-index-url https://download.pytorch.org/whl/cu128
-torch==2.8.0
+torch==2.13.0
 torchvision==0.23.0
 gradio==6.30.0
 spaces==0.52.1
