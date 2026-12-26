@@ -49,15 +49,15 @@ export function inspectionReadiness({health,workspace,access={state:'checking'},
    unavailable:'Account access could not be checked. Check the connection or sign in again in Staff workspace.'};
   if(!['guest','authorized'].includes(access.state))return blocked(access.state,reasons[access.state]||reasons.denied);
  }
- if(!categoryValid)return blocked('category','Choose the product shown in the photo. A sample photo sets it automatically.');
+ if(!categoryValid)return blocked('category',multiple?'Step 1: pick a product above first.':'Step 1: pick a product above, or tap any sample photo below.');
  if(!retry){
-  if(!files.length)return blocked('images','Choose an image before running an inspection.');
-  if(!multiple&&files.length!==1)return blocked('single','Choose one photo, or use Batch inspection to check several photos together.');
-  if(files.length>20)return blocked('count','Choose up to 20 images per batch.');
-  if(files.some(f=>f.size<=0||f.size>10*1024*1024))return blocked('size','Each image must be under 10 MB. Choose a smaller photo.');
+  if(!files.length)return blocked('images','Step 2: add a photo above before checking.');
+  if(!multiple&&files.length!==1)return blocked('single','Pick one photo here, or open Batch inspection for several photos.');
+  if(files.length>20)return blocked('count','Pick up to 20 photos per group.');
+  if(files.some(f=>f.size<=0||f.size>10*1024*1024))return blocked('size','Each photo must be under 10 MB. Choose a smaller photo.');
   if(files.some(f=>f.type?!['image/jpeg','image/png','image/webp'].includes(f.type):! /\.(jpe?g|png|webp)$/i.test(f.name)))return blocked('format','Choose JPEG, PNG or WebP images.');
-  if(files.reduce((sum,f)=>sum+f.size,0)>20*1024*1024)return blocked('total','Keep the total batch upload within 20 MB.');
-  if(multiple&&!batch.trim())return blocked('batch','Add a batch label before inspecting this batch.');
+  if(files.reduce((sum,f)=>sum+f.size,0)>20*1024*1024)return blocked('total','Keep the total upload under 20 MB.');
+  if(multiple&&!batch.trim())return blocked('batch','Step 2: add a short group name above before checking.');
   if(multiple&&batchNameTaken(batch,knownBatches))return blocked('duplicate_batch','This batch name is already used. Choose a new name. To finish an earlier batch, use Continue unfinished photos.');
   if(batch.length>80)return blocked('batch_length','Keep the batch label within 80 characters.');
  }

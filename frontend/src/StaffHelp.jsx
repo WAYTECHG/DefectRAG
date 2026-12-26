@@ -46,7 +46,7 @@ export default function StaffHelp({health,showcase=false,context}){
   <h3>2. Check the result</h3><p><strong>Looks normal</strong> means nothing was flagged. <strong>Unusual appearance</strong> or <strong>Needs a closer look</strong> means a person should check. Compare the photo with the highlighted areas. The score is not a chance of defect.</p>
   <h3>3. Keep work private or share it</h3><p>Personal workspace is private to you. Press <strong>Share with team</strong> to give your team a copy.</p>
   <h3>4. Review shared work</h3><p>Go to Inspection history, pick Team workspace, then press Review. Save your decision. If a real defect needs fixing, choose <strong>Reviewed</strong> and <strong>Reject</strong>.</p>
-  <h3>5. Track a corrective action</h3><p>Open <strong>Corrective Actions</strong>. Pick an inspection marked Ready. Choose who fixes it, a supervisor and a deadline. Tick the box and press Create. Press Details on a case to see its progress.</p>
+  <h3>5. Track a corrective action</h3><p>Open <strong>Corrective Actions</strong>, pick a shared inspection, and click <strong>Confirm defect now</strong> if it has not been confirmed yet. Choose who fixes it, a supervisor and a due date, tick the box, and press <strong>Create corrective action</strong>. Press <strong>Details</strong> on any case to update its status or check email delivery.</p>
   <h3>Sign-in help</h3><p>New Staff: create an account, confirm your email, sign in and request access. A Developer approves it. Then enter the six-digit security code from your authenticator app. Password reset does not remove this check. Lost your authenticator? Ask the administrator.</p>
  </section><section className="card about">
   <h2>Saving and privacy</h2>

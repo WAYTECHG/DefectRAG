@@ -136,6 +136,19 @@ h3 {
   background: var(--muted);
 }
 
+.note a,
+.caption a,
+.card p a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 560;
+}
+
+.clear-files-btn {
+  margin-top: 6px;
+}
+
 /* Sidebar */
 @media (min-width: 901px) {
   .sidebar {
