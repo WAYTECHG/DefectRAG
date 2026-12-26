@@ -969,6 +969,95 @@ tbody tr:hover td {
 .decision-key .bad { background: var(--bad-bg); color: var(--bad); }
 
 /* Corrective actions */
+.team-compact-bar {
+  padding: 12px 18px;
+}
+.team-compact-bar .team-toolbar {
+  margin: 0;
+}
+.case-summary-strip {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin: 4px 0 18px;
+}
+.case-cell-late strong {
+  color: var(--bad);
+}
+.case-composer {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.case-form {
+  margin-top: 14px;
+  max-width: 780px;
+}
+.case-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.case-form-grid .field {
+  margin-bottom: 16px;
+}
+.inline-confirm {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+.case-submit-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-top: 14px;
+}
+.case-submit-row .caption {
+  margin: 0;
+}
+.case-detail-panel {
+  margin-top: 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--muted);
+}
+.case-description {
+  font-size: 15.5px;
+  color: var(--text-strong);
+  margin: 8px 0 6px;
+  white-space: pre-wrap;
+}
+.case-logs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.case-log-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+}
+.case-log-box summary {
+  font-weight: 600;
+  font-size: 14.5px;
+  color: var(--text-strong);
+  padding: 4px 0;
+}
+.case-log-box p {
+  font-size: 14px;
+  margin: 8px 0;
+  color: var(--text-body);
+}
+@media (max-width: 780px) {
+  .case-form-grid,
+  .case-logs-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .case-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

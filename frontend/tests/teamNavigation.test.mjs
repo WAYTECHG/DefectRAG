@@ -324,3 +324,20 @@ test('signed-out Staff page puts Sign in before the optional registration sectio
  assert.ok(form>=0&&security>form,'sign-in form renders before account registration/security');
  assert.ok(order.some(n=>n.type==='h3'&&text(n)==='Sign in'));m.close();
 });
+
+test('inline Confirm defect now saves a structured Reviewed/Reject review and New case toggles cleanly when cases exist',async()=>{
+ const f=teamFixture('owner'),savedIds=[];
+ f.cases.push({id:'existing-case',inspection_id:f.inspection.id,owner_id:f.actor().id,supervisor_id:'22222222-2222-4222-8222-222222222222',state:'Open',version:1,priority:'Normal',due_at:'2027-01-01',created_at:'2026-10-26'});
+ const collapsed=await mount('CorrectiveActions',{user:f.actor(),inspections:[f.inspection],onSelectInspection(){}},f);
+ assert.ok(collapsed.button('New case'),'shows cases first with a New case button when cases exist');
+ assert.equal(collapsed.button('Create corrective action'),undefined,'wizard stays collapsed until requested');
+ collapsed.button('New case').props.onClick();await collapsed.settle();
+ assert.ok(collapsed.button('Create corrective action'));collapsed.close();
+
+ const m=await mount('CorrectiveActions',{user:f.actor(),inspection:f.inspection,notes:[],onReviewSaved:async id=>savedIds.push(id)},f);
+ const noteInput=m.find(n=>n.type==='input'&&n.props['aria-label']==='Optional defect confirmation note')[0];
+ noteInput.props.onChange({target:{value:'Crack on top surface'}});await m.settle();
+ await m.button('Confirm defect now').props.onClick();await m.settle();
+ assert.equal(f.notes.at(-1).body,reviewBody('Reviewed','Reject','Crack on top surface'));
+ assert.deepEqual(savedIds,[f.inspection.id]);m.close();
+});
