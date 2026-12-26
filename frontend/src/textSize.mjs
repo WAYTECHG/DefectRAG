@@ -1,11 +1,10 @@
-// Text size preference. The page is drawn at 100%; the default on a desktop screen is 80%
-// (the size the owner found most comfortable). A saved choice always wins.
-export const TEXT_SIZE_KEY='defectrag-text-size';
+// Text size preference. Default is 100% on every screen size; a saved choice wins.
+export const TEXT_SIZE_KEY='defectrag-text-size-v2';
 export const TEXT_SIZES=[0.8,0.9,1,1.15];
 const valid=value=>TEXT_SIZES.includes(value);
-export function initialTextSize(storage=globalThis.localStorage,width=globalThis.innerWidth){
+export function initialTextSize(storage=globalThis.localStorage){
  try{const saved=Number(storage?.getItem(TEXT_SIZE_KEY));if(valid(saved))return saved}catch{}
- return width>=900?0.8:1;
+ return 1;
 }
 export function applyTextSize(size,root=globalThis.document?.documentElement,storage=globalThis.localStorage){
  const value=valid(size)?size:1;

@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import {initialTextSize,applyTextSize,stepTextSize,TEXT_SIZES,TEXT_SIZE_KEY} from '../src/textSize.mjs';
 const store=(value)=>({value,getItem(){return this.value},setItem(k,v){this.value=v;this.key=k}});
 
-test('desktop defaults to 80%, phones to 100%, and a saved choice always wins', () => {
- assert.equal(initialTextSize(store(null),1500),0.8);
+test('all screens default to 100% and a saved choice always wins', () => {
+ assert.equal(initialTextSize(store(null),1500),1);
  assert.equal(initialTextSize(store(null),390),1);
  assert.equal(initialTextSize(store('1.15'),390),1.15);
  assert.equal(initialTextSize(store('0.9'),1500),0.9);
- assert.equal(initialTextSize(store('7'),1500),0.8,'an unknown saved value is ignored');
- assert.equal(initialTextSize({getItem(){throw new Error('blocked')}},1500),0.8,'blocked storage must not break the page');
+ assert.equal(initialTextSize(store('7'),1500),1,'an unknown saved value is ignored');
+ assert.equal(initialTextSize({getItem(){throw new Error('blocked')}},1500),1,'blocked storage must not break the page');
 });
 
 test('applying a size sets the page zoom, remembers it, and survives blocked storage', () => {
