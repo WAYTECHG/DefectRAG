@@ -25,7 +25,7 @@ export function PublishGalleryPanel({record,api}){
    else {const value=await api(`/api/inspections/${record.id}/publication`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({consent})});setState({...state,publication:value});setConsent(false)}
   }catch(err){setError(err.message)}finally{publishing.current=false;setBusy(false)}
  }
- return <section className="card"><div className="section-title"><h2>Publish to community gallery</h2><span className="subtle-tag">OPTIONAL · PUBLIC</span></div>
+ return <section className="card"><div className="section-title"><h2>Publish to community gallery</h2></div>
   <p>Publishing lets anyone see a separate copy of the photo, highlighted areas, product type and result. Private history stays in this workspace.</p>
   <p className="caption">Names, filenames, batch names, conversations and Staff reviews are not included. Anything visible inside the photo can still be seen. Only publish photos that may be shared publicly.</p>
   {!state&&!error&&<p role="status">Checking gallery availability…</p>}
@@ -61,7 +61,7 @@ export default function CommunityGallery({api,staff=false,local=false}){
  return <>
   <section className="card"><div className="section-title"><h2>Shared by demo visitors</h2><button className="secondary" disabled={busy} onClick={()=>setRevision(value=>value+1)}>Refresh gallery</button></div>
    <p>Only explicitly published inspections appear here. Browsing requires no account. Private guest and staff histories are separate.</p>
-   <p className="caption">These are saved results shared by visitors. They are not new inspections or expert product approvals. Visitors choose the product type, which may be incorrect. VisA sample images: Zou et al., ECCV 2022 · CC BY 4.0.</p>
+   <p className="caption">Saved results shared by visitors. These are not new inspections or expert product approvals, and visitors choose the product type themselves.</p>
    {error&&<p className="error" role="alert">{friendlyError(error)}</p>}
    {!data&&!error&&<p role="status">Loading public gallery…</p>}
    {data?.enabled===false&&<GalleryUnavailableNotice local={local}/>}
@@ -74,7 +74,7 @@ export default function CommunityGallery({api,staff=false,local=false}){
    {error&&<p className="error" role="alert">{friendlyError(error)} <button className="text-button" onClick={()=>{setError('');setRevision(value=>value+1)}}>Retry preview</button></p>}
    {!detail&&!error&&<p role="status">Loading image and heatmap…</p>}
    {detail&&<><div className="inspection-grid" style={{gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,260px),1fr))"}}><figure style={{margin:0}}><img style={{width:'100%'}} src={preview(detail.image)} alt="Publicly shared inspection image"/><figcaption>Published image preview</figcaption></figure><figure style={{margin:0}}><img style={{width:'100%'}} src={preview(detail.heatmap)} alt="Anomaly heatmap for the published inspection"/><figcaption>Highlighted unusual areas</figcaption></figure></div>
-    <p><strong>{detail.measurement.category} · {resultLabel(detail.measurement.verdict)}</strong> · Score {score(detail.measurement.score)} · Threshold {score(detail.measurement.threshold)}</p><p className="caption">{detail.measurement.model_id} · {detail.measurement.localization}<br/>A higher score means a larger difference from normal examples. It is not an accuracy percentage or the chance of a defect.</p>
+    <p><strong>{detail.measurement.category} · {resultLabel(detail.measurement.verdict)}</strong> · Score {score(detail.measurement.score)} · Review limit {score(detail.measurement.threshold)}</p><p className="caption">A higher score means a larger difference from normal examples. It is not a defect probability.</p>
     <div className="button-row"><button className="secondary" disabled={busy} onClick={()=>remove(false)}>Withdraw own publication</button>{staff&&<button className="secondary" disabled={busy} onClick={()=>remove(true)}>Staff: hide publication</button>}</div>
     <p className="caption">To remove a demo publication, use the browser that published it. Staff can remove their own publications using the same approved account. If access is lost, contact the workspace administrator with this public item number: {detail.id}. Staff can hide unsuitable publications. Hidden copies are kept privately for review and are no longer shown publicly.</p>
    </>}
