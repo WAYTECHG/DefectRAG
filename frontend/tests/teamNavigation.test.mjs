@@ -279,7 +279,7 @@ test('mounted case forms preserve explicit confirmation, audited updates and rev
 test('actual app exposes sidebar/hash route and connects local History Review and case-selection callbacks',async()=>{
  const s=await readFile(new URL('../src/main.jsx',import.meta.url),'utf8');
  assert.ok(s.includes("['cases','Corrective Actions',ClipboardCheck]"));assert.ok(s.includes("casesView={page==='cases'}"));
- assert.ok(s.indexOf("['alerts','Review alerts'")<s.indexOf("['cases','Corrective Actions'"));assert.ok(s.indexOf("['cases','Corrective Actions'")<s.indexOf("['performance','Model performance'"));
+ assert.ok(s.indexOf("['alerts','Review alerts'")<s.indexOf("['cases','Corrective Actions'"));assert.ok(!s.includes("['performance','Model performance'"));assert.ok(!s.includes("['benchmark','Official benchmark'"));
  assert.ok(s.includes('onOpenInspection={sharedAssistantAvailable(health,SHOWCASE)?openTeamRecord:undefined}'));
  assert.ok(s.includes('initialInspectionId={sharedSelectionId}'));assert.ok(s.includes('?openSharedReview:openRecord'));
  const calls=[],go=p=>calls.push(p),setSharedSelectionId=id=>calls.push(id);

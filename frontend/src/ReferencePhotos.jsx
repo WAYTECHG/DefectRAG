@@ -21,8 +21,7 @@ export default function ReferencePhotos({record}){
   if(!items.length)return null;
   return <section className="references" aria-label="Closest normal reference photos">
     <h3>Closest normal reference photos</h3>
-    <p className="caption">Normal training photos of this product that look most like the photo above. They are for comparison only and do not change the result.</p>
+    <p className="caption">Normal reference photos of this product that look most like the photo above. Shown for visual comparison only.</p>
     <div className="reference-row">{items.map((item,index)=><figure key={item.id}><img src={item.thumb} alt={`Normal reference photo ${item.id}`} loading="lazy"/><figcaption>{rankLabel(index)}</figcaption></figure>)}</div>
-    {library?.attribution&&<p className="caption">{library.attribution}</p>}
   </section>;
 }

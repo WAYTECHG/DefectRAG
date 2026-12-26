@@ -122,7 +122,7 @@ test('main routes every API call through the lesson store first and clears state
  assert.ok(close.indexOf('stopPracticeMode()')<close.indexOf('clearLessonState()'));
  assert.match(main,/key=\{page\+\(practiceRunning\?':practice':''\)\}/,'Staff pages remount with the lesson client');
  assert.doesNotMatch(main,/GuidedPractice/);
- assert.ok(main.includes("page!=='overview'||!health||busy||ragBusy||recordLoading||tutorialPrompted.current"));
+ assert.ok(main.includes('onClick={()=>setTutorialOpen(true)}'));
 });
 
 test('every lesson step highlights a real control that exists in the application source',async()=>{

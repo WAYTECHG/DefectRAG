@@ -1,11 +1,8 @@
-/* Dashboard look following shadcn/ui's dashboard-01 pattern: an inset content
-   panel beside a quiet sidebar, a slim header, neutral surfaces with hairline
-   borders, and colour reserved for meaning. Loaded after style.css/theme.css. */
-@import '@fontsource-variable/geist';
-@import '@fontsource-variable/geist-mono';
+/* Base dashboard chrome: quiet sidebar beside an inset working canvas,
+   hairline borders, and color reserved for meaning. Loaded after style.css/theme.css. */
 
 html,body{background:var(--sidebar);color:var(--foreground)}
-:root{font-family:var(--font-sans);font-size:17px;font-weight:400;color:var(--foreground);background:var(--sidebar)}
+:root{font-family:var(--font-sans);font-size:16px;font-weight:400;color:var(--foreground);background:var(--sidebar)}
 body{font-size:16px;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font-family:inherit}
 .num,.stat strong,td .mono,.score-grid strong{font-variant-numeric:tabular-nums}

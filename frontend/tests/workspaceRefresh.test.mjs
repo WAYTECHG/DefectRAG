@@ -19,14 +19,14 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function harness(options={}){
  const state={records:['existing-private'],alerts:['existing-alert'],stats:{total:1},errors:[],calls:[],block:null,resets:0};
  const scope=createRequestScope();let configured=options.configured??true;
- const setters={setStats:'stats',setRecords:'records',setAlerts:'alerts',setArchived:'archived',setWorkspaceStatus:'workspace',setHealth:'health',setSamples:'samples',setEvaluation:'evaluation',setOfficial:'official',setInspectionAccess:'access',setWorkspaceBlock:'block'};
+ const setters={setStats:'stats',setRecords:'records',setAlerts:'alerts',setArchived:'archived',setWorkspaceStatus:'workspace',setHealth:'health',setSamples:'samples',setEvaluation:'evaluation',setInspectionAccess:'access',setWorkspaceBlock:'block'};
  const env={
   refreshContext:{current:scope},health:options.health===undefined?health:options.health,
   SHOWCASE:options.showcase??false,metadataLoaded:{current:!options.full},
   readRefreshSections,workspaceRefreshGate,configureLocalSync(){},setLocalSyncStatus(){},personalEnabled:()=>configured,configureWorkspace:v=>{configured=v},
   activeWorkspace:()=>configured?(options.workspace||'personal'):'team',setWorkspaceState(){},
   setSectionErrors:value=>{state.errors=typeof value==='function'?value(state.errors):value},
-  clearWorkspace(){scope.invalidate();state.records=[];state.alerts=[];state.stats={total:0};state.workspace=null;state.errors=state.errors.filter(n=>['Connection','Samples','Performance','Benchmark'].includes(n))},
+  clearWorkspace(){scope.invalidate();state.records=[];state.alerts=[];state.stats={total:0};state.workspace=null;state.errors=state.errors.filter(n=>['Connection','Samples','Product checks'].includes(n))},
   resetInspection(){state.resets++},cloudClient:async()=>({}),
   loadInspectionAccess:async()=>{state.calls.push('native-account-check');if(options.accessError)throw Error('SDK failed');if(options.accessLoader)return options.accessLoader();return {state:options.access||'authorized'}},
   api:async path=>{state.calls.push(path);return options.api?options.api(path):path==='/api/health'?health:[{id:'fresh'}]},
@@ -40,7 +40,7 @@ function harness(options={}){
 test('cold startup resolves public routing before sending any private request',async()=>{
  const h=harness({health:null,configured:false,full:true});
  assert.equal(await h.refresh(true),false,'routing change restarts the polling generation');
- assert.deepEqual(h.state.calls,['/api/health','/api/samples','/api/evaluation','/api/benchmark/official']);
+ assert.deepEqual(h.state.calls,['/api/health','/api/samples','/api/evaluation']);
  assert.deepEqual(h.state.errors,[]);assert.equal(h.state.health.personal_workspace_enabled,true);
 });
 
@@ -92,7 +92,7 @@ test('genuine service failure remains visible; next successful retry replaces da
 test('unreachable public health stops private requests and cannot be mislabeled as MFA',async()=>{
  const h=harness({full:true,api:async path=>{if(path==='/api/health')throw Error('Offline');return []}});
  await assert.rejects(h.refresh(true),/could not be reached/);
- assert.ok(h.state.errors.includes('Connection'));assert.equal(h.state.calls.length,4);
+ assert.ok(h.state.errors.includes('Connection'));assert.equal(h.state.calls.length,3);
  assert.ok(!h.state.calls.includes('native-account-check'));
 });
 

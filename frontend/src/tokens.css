@@ -1,23 +1,86 @@
-/* Design tokens. Layout follows shadcn/ui. Colours are neutral: black, white and greys, so the only colours on screen
-   are the verdicts (good, unusual, closer look) and the heatmaps. The "primary" colour is the text colour itself, which
-   gives the inverted active state (dark fill with light text in the light theme, the reverse in the dark theme).
-   html.dark switches every token together. */
-:root{color-scheme:light;
- --background:#ffffff;--foreground:#171717;--card:#ffffff;--primary:#171717;--primary-fg:#ffffff;
- --secondary:#f5f5f5;--muted:#f5f5f5;--muted-fg:#404040;--accent:#f0f0f0;--link:#171717;
- --border:#e0e0e0;--input:#8c8c8c;--ring:#171717;--ring-soft:rgba(23,23,23,.18);
- --sidebar:#fafafa;--heading:#0a0a0a;--sidebar-accent:#f0f0f0;--sidebar-active:#171717;--overlay:rgba(0,0,0,.45);
- --bad:#b91c1c;--bad-bg:#fef2f2;--bad-border:#fecaca;--warn:#b45309;--warn-bg:#fffbeb;--warn-border:#fde68a;
- --ok:#15803d;--ok-bg:#f0fdf4;--ok-border:#bbf7d0;--info:#404040;--info-bg:#f5f5f5;
- --chart-1:#262626;--chart-2:#8c8c8c;--highlight:#171717;--glow:none;
- --shadow:0 1px 2px rgba(0,0,0,.05);--shadow-lg:0 12px 32px rgba(0,0,0,.12);--radius:10px;
- --font-sans:"Geist Variable","Segoe UI",system-ui,sans-serif;--font-mono:"Geist Mono Variable",ui-monospace,Consolas,monospace}
-:root.dark{color-scheme:dark;
- --background:#0a0a0a;--foreground:#f5f5f5;--card:#121212;--primary:#f5f5f5;--primary-fg:#0a0a0a;
- --secondary:#171717;--muted:#171717;--muted-fg:#d4d4d4;--accent:#1f1f1f;--link:#e5e5e5;
- --border:rgba(255,255,255,.14);--input:rgba(255,255,255,.34);--ring:#f5f5f5;--ring-soft:rgba(255,255,255,.28);
- --sidebar:#000000;--heading:#ffffff;--sidebar-accent:#171717;--sidebar-active:#f5f5f5;--overlay:rgba(0,0,0,.7);
- --bad:#f87171;--bad-bg:rgba(248,113,113,.14);--bad-border:rgba(248,113,113,.4);--warn:#fcd34d;--warn-bg:rgba(252,211,77,.12);--warn-border:rgba(252,211,77,.4);
- --ok:#34d399;--ok-bg:rgba(52,211,153,.12);--ok-border:rgba(52,211,153,.4);--info:#d4d4d4;--info-bg:rgba(255,255,255,.06);
- --chart-1:#e5e5e5;--chart-2:#8c8c8c;--highlight:#f5f5f5;--glow:none;
- --shadow:none;--shadow-lg:0 12px 32px rgba(0,0,0,.6)}
+/* Design tokens: warm paper/stone light surface with crisp ink contrast,
+   high-contrast dark mode, one restrained industrial slate-blue accent,
+   and semantic status tones reserved strictly for inspection results.
+   Zero decorative gradients or glows. */
+:root {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #16181d;
+  --card: #ffffff;
+  --primary: #1a3a5c;
+  --primary-fg: #ffffff;
+  --secondary: #f5f4f0;
+  --muted: #f5f4f0;
+  --muted-fg: #4b5059;
+  --accent: #efeee9;
+  --link: #1a3a5c;
+  --border: #dcdad2;
+  --input: #8f949d;
+  --ring: #1a3a5c;
+  --ring-soft: rgba(26, 58, 92, 0.16);
+  --sidebar: #f5f4f0;
+  --heading: #111317;
+  --sidebar-accent: #e7e5dd;
+  --sidebar-active: #16181d;
+  --overlay: rgba(17, 19, 23, 0.48);
+  --bad: #b42318;
+  --bad-bg: #fef3f2;
+  --bad-border: #fecdca;
+  --warn: #9a5b13;
+  --warn-bg: #fef9ec;
+  --warn-border: #f6d58e;
+  --ok: #166534;
+  --ok-bg: #f1faf4;
+  --ok-border: #b7e4c7;
+  --info: #1a3a5c;
+  --info-bg: #eef3f8;
+  --chart-1: #1a3a5c;
+  --chart-2: #5b6675;
+  --highlight: #1a3a5c;
+  --glow: none;
+  --shadow: 0 1px 2px rgba(17, 19, 23, 0.04);
+  --shadow-lg: 0 10px 28px rgba(17, 19, 23, 0.12);
+  --radius: 8px;
+  --font-sans: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --background: #14171b;
+  --foreground: #f2f4f7;
+  --card: #1a1e24;
+  --primary: #e8edf3;
+  --primary-fg: #111317;
+  --secondary: #20252c;
+  --muted: #1f242b;
+  --muted-fg: #c2c8d1;
+  --accent: #252b33;
+  --link: #9cc2eb;
+  --border: rgba(255, 255, 255, 0.15);
+  --input: rgba(255, 255, 255, 0.32);
+  --ring: #9cc2eb;
+  --ring-soft: rgba(156, 194, 235, 0.24);
+  --sidebar: #101216;
+  --heading: #ffffff;
+  --sidebar-accent: #22272f;
+  --sidebar-active: #ffffff;
+  --overlay: rgba(0, 0, 0, 0.72);
+  --bad: #f97066;
+  --bad-bg: rgba(249, 112, 102, 0.14);
+  --bad-border: rgba(249, 112, 102, 0.38);
+  --warn: #f6c453;
+  --warn-bg: rgba(246, 196, 83, 0.13);
+  --warn-border: rgba(246, 196, 83, 0.38);
+  --ok: #4ade80;
+  --ok-bg: rgba(74, 222, 128, 0.13);
+  --ok-border: rgba(74, 222, 128, 0.38);
+  --info: #9cc2eb;
+  --info-bg: rgba(156, 194, 235, 0.12);
+  --chart-1: #9cc2eb;
+  --chart-2: #9aa4b2;
+  --highlight: #9cc2eb;
+  --glow: none;
+  --shadow: none;
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+}

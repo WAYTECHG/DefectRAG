@@ -22,13 +22,9 @@ export default function ActivityChart({series}){
  const total=series.reduce((n,s)=>n+s.total,0),unusual=series.reduce((n,s)=>n+s.unusual,0);
  return <figure style={{margin:0}} aria-label={`${total} inspections in this period, ${unusual} unusual or close to the limit`}>
   <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-hidden="true">
-   <defs>
-    <linearGradient id="chart-all" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--chart-2)" stopOpacity=".35"/><stop offset="1" stopColor="var(--chart-2)" stopOpacity=".03"/></linearGradient>
-    <linearGradient id="chart-unusual" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--bad)" stopOpacity=".3"/><stop offset="1" stopColor="var(--bad)" stopOpacity=".03"/></linearGradient>
-   </defs>
    {[.25,.5,.75].map(f=><line key={f} x1="0" x2={W} y1={H*f} y2={H*f} stroke="var(--border)" strokeWidth="1" vectorEffect="non-scaling-stroke"/>)}
-   <path d={area('total')} fill="url(#chart-all)" stroke="var(--chart-2)" strokeWidth="2" vectorEffect="non-scaling-stroke"/>
-   <path d={area('unusual')} fill="url(#chart-unusual)" stroke="var(--bad)" strokeWidth="2" vectorEffect="non-scaling-stroke"/>
+   <path d={area('total')} fill="var(--chart-2)" fillOpacity="0.12" stroke="var(--chart-2)" strokeWidth="2" vectorEffect="non-scaling-stroke"/>
+   <path d={area('unusual')} fill="var(--bad)" fillOpacity="0.12" stroke="var(--bad)" strokeWidth="2" vectorEffect="non-scaling-stroke"/>
   </svg>
   <div className="chart-axis"><span>{label(series[0].date)}</span><span>{label(series[Math.floor(series.length/2)].date)}</span><span>{label(series.at(-1).date)}</span></div>
   <figcaption className="chart-legend"><span><i style={{background:'var(--chart-2)'}}/>All results · {total}</span><span><i style={{background:'var(--bad)'}}/>Unusual or closer look · {unusual}</span></figcaption>

@@ -26,9 +26,23 @@ function SupportBox({context}){
 
 export default function StaffHelp({health,showcase=false,context}){
  const online=health?.mode==='cloud_session_workspace';
+ if(showcase){
+  return <div className="overview-grid"><section className="card about">
+   <h2>Browsing sample inspections</h2><p>This sample workspace lets you explore saved product inspections and highlighted areas without signing in.</p>
+   <h3>1. Inspect an example</h3><p>Open <strong>Image inspection</strong> and pick any product sample to view the original photo, highlighted unusual areas, and score.</p>
+   <h3>2. Compare photo and highlights</h3><p>Use <strong>Compare images</strong> to drag a divider across the photo and highlighted areas, or zoom in to check fine surface details.</p>
+   <h3>3. Filter history and alerts</h3><p>Use <strong>Inspection history</strong> to filter by product or result and download a spreadsheet, or open <strong>Review alerts</strong> to jump straight to flagged items.</p>
+   <h3>4. Try live inspections</h3><p>To check your own photos, ask follow-up questions, or run batches, open the live DefectRAG app.</p>
+  </section><section className="card about">
+   <h2>Understanding results</h2>
+   <p><strong>Looks normal</strong> means nothing was flagged. <strong>Unusual appearance</strong> or <strong>Needs a closer look</strong> means a person should inspect the photo. The score measures difference from normal examples, not a percentage chance of a defect.</p>
+   <p>Highlighted areas show where the photo looks different from normal reference examples. Always verify against workplace quality standards before making a product decision.</p>
+   <SupportBox context={context}/>
+  </section></div>;
+ }
  return <div className="overview-grid"><section className="card about">
-  <h2>Using DefectRAG</h2><p>The app helps you screen photos. Your workplace rules still decide what is accepted.</p>
-  <h3>1. Start an inspection</h3><p>Pick <strong>Image inspection</strong> for one photo, or <strong>Batch inspection</strong> for up to 20. Choose the product, add clear photos, then press Run.</p>
+  <h2>Using DefectRAG</h2><p>The app helps you screen product photos. Your workplace rules still decide what is accepted.</p>
+  <h3>1. Start an inspection</h3><p>Pick <strong>Image inspection</strong> for one photo, or <strong>Batch inspection</strong> for up to 20. Choose the product, add clear photos, then press Run inspection.</p>
   <h3>2. Check the result</h3><p><strong>Looks normal</strong> means nothing was flagged. <strong>Unusual appearance</strong> or <strong>Needs a closer look</strong> means a person should check. Compare the photo with the highlighted areas. The score is not a chance of defect.</p>
   <h3>3. Keep work private or share it</h3><p>Personal workspace is private to you. Press <strong>Share with team</strong> to give your team a copy.</p>
   <h3>4. Review shared work</h3><p>Go to Inspection history, pick Team workspace, then press Review. Save your decision. If a real defect needs fixing, choose <strong>Reviewed</strong> and <strong>Reject</strong>.</p>
@@ -41,19 +55,5 @@ export default function StaffHelp({health,showcase=false,context}){
   <h3>If changes were made in two places</h3><p>The app keeps both copies for review. Compare saved changes before choosing which copy to use. Do not assume that a change waiting on this computer has already reached the online account.</p>
   <h3>Understanding the assistant</h3><p>Ask about the saved result, highlighted areas or supporting information. The assistant reads saved measurements and references; it does not examine the photo itself. Open supporting references and check important answers. The app does not provide factory repair instructions or replace workplace procedures.</p>
   <SupportBox context={context}/>
-  <details className="workflow-details"><summary>Technical background and references</summary>
-   <p>Visual screening compares DINOv2 image features with normal reference features. The encoder used online was lightly fine-tuned on synthetic defects made from normal images. Category calibration sets the operating threshold. The system does not classify named defects.</p>
-   <p>The Evidence Assistant uses retrieval-augmented generation (RAG). BGE text embeddings retrieve reference passages; LangChain and LangGraph support retrieval, routing and evidence checks. Qwen generates supported explanations. This is vision-assisted text RAG, not image retrieval or a vision-language assistant.</p>
-   <p>Application: React + Vite, FastAPI, SQLite for local storage, and Supabase for account security and private/shared online records. {online?'Online generation uses Qwen 2.5 3B fine-tuned for this project (improved using Qwen) on ZeroGPU.':'Local generation uses the configured Ollama model, commonly Qwen 2.5 3B.'} Corrective Action delivery can use n8n; a saved case is separate from an email being sent.</p>
-   <p>References describe the components, not proof that every component or cited research method is implemented in full.</p>
-   {[
-    ['DINOv2 visual features','https://github.com/facebookresearch/dinov2'],
-    ['Qwen 2.5 3B text generation (base model, fine-tuned here)','https://huggingface.co/Qwen/Qwen2.5-3B-Instruct'],
-    ['VisA example image dataset','https://github.com/amazon-science/spot-diff'],
-    ['BGE text embeddings','https://huggingface.co/BAAI/bge-small-en-v1.5'],
-    ['Dinomaly reference documentation','https://anomalib.readthedocs.io/en/lib-v2.6.2/markdown/guides/reference/models/image/dinomaly.html']
-   ].map(([label,href])=><a className="source-link" key={label} href={href} target="_blank" rel="noreferrer">{label}</a>)}
-   <p>VisA sample images: Zou et al., ECCV 2022, CC BY 4.0. Model and library licenses remain listed in the project documentation.</p>
-  </details>
  </section></div>;
 }
