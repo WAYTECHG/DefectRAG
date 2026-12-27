@@ -235,10 +235,12 @@ def load_reference_photo(
     if extra_dirs:
         for directory in extra_dirs:
             candidates.append(directory / f"{category}.json")
-    candidates.extend([
-        root / "frontend" / "public" / "assets" / "references" / f"{category}.json",
-        root / "frontend" / "dist" / "assets" / "references" / f"{category}.json",
-    ])
+    candidates.extend(
+        [
+            root / "frontend" / "public" / "assets" / "references" / f"{category}.json",
+            root / "frontend" / "dist" / "assets" / "references" / f"{category}.json",
+        ]
+    )
     library_path = None
     for path in candidates:
         if path.is_file():
@@ -328,7 +330,7 @@ class LocalVisualTriage:
         if quant_mode == "4bit":
             use_4bit = True
         elif quant_mode == "auto" and has_cuda:
-            vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)
+            vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024**3)
             use_4bit = vram_gb < 14.0
 
         dtype = torch.bfloat16 if (has_cuda and torch.cuda.is_bf16_supported()) else torch.float16
@@ -352,7 +354,9 @@ class LocalVisualTriage:
             )
 
         adapter_dir = self.adapter_path()
-        processor_source = str(adapter_dir) if (adapter_dir / "preprocessor_config.json").is_file() else self.settings.vlm_model_id
+        processor_source = (
+            str(adapter_dir) if (adapter_dir / "preprocessor_config.json").is_file() else self.settings.vlm_model_id
+        )
         processor = AutoProcessor.from_pretrained(processor_source)
         base_model = AutoModelForImageTextToText.from_pretrained(self.settings.vlm_model_id, **load_kwargs)
         peft_model = PeftModel.from_pretrained(base_model, str(adapter_dir))
