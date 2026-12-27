@@ -1,0 +1,21 @@
+# Visual second check (Qwen3.5-4B LoRA) and Colab notebooks (2026-12-27)
+backend/config.py
+backend/main.py
+backend/visual_triage.py
+colab/README.md
+colab/qwen35_unified_defectrag.ipynb
+colab/qwen35_vlm_defect_inspection.ipynb
+colab/qwen35_vlm_mvtec_zeroshot_eval.ipynb
+colab/result/comparison_summary.json
+colab/result/mvtec_transfer_summary.json
+colab/result/space_visual_triage_sample_check.json
+deployment/space/transport.js
+deployment/space/visual_triage_gpu.py
+docs/GITHUB_UPDATE_20261227.txt
+frontend/src/VisualTriage.jsx
+frontend/src/comfort.css
+frontend/src/main.jsx
+frontend/src/visualTriage.mjs
+frontend/tests/visualTriage.test.mjs
+scripts/export_unified_evidence_data.py
+tests/test_visual_triage.py

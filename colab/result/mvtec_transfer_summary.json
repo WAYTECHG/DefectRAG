@@ -1,0 +1,384 @@
+{
+  "model_id": "Qwen/Qwen3.5-4B",
+  "adapter_source_run": "qwen35_4b_mmad_visa_full_v1",
+  "eval_dataset": "jiang-cc/MMAD (DS-MVTec zero-shot)",
+  "eval_images": 300,
+  "overall_diff": 0.0414,
+  "overall_ci95": [
+    0.0233,
+    0.0593
+  ],
+  "domain_group_cis": {
+    "object": {
+      "diff": 0.0512,
+      "ci95": [
+        0.0285,
+        0.0767
+      ]
+    },
+    "texture": {
+      "diff": 0.0197,
+      "ci95": [
+        -0.0022,
+        0.0419
+      ]
+    }
+  },
+  "task_cis": {
+    "Anomaly Detection": {
+      "diff": 0.0233,
+      "ci95": [
+        -0.01,
+        0.0567
+      ]
+    },
+    "Defect Analysis": {
+      "diff": 0.0185,
+      "ci95": [
+        -0.0185,
+        0.0556
+      ]
+    },
+    "Defect Classification": {
+      "diff": 0.0602,
+      "ci95": [
+        -0.0093,
+        0.125
+      ]
+    },
+    "Defect Description": {
+      "diff": 0.1152,
+      "ci95": [
+        0.0691,
+        0.1613
+      ]
+    },
+    "Defect Localization": {
+      "diff": 0.061,
+      "ci95": [
+        0.0047,
+        0.1174
+      ]
+    },
+    "Object Analysis": {
+      "diff": -0.013,
+      "ci95": [
+        -0.039,
+        0.0
+      ]
+    },
+    "Object Classification": {
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "Object Details": {
+      "diff": 0.038,
+      "ci95": [
+        0.0,
+        0.0886
+      ]
+    },
+    "Object Structure": {
+      "diff": -0.04,
+      "ci95": [
+        -0.0933,
+        0.0
+      ]
+    }
+  },
+  "base": {
+    "total": 1472,
+    "correct": 1285,
+    "accuracy": 0.873,
+    "json_valid_rate": 1.0,
+    "unparsed_count": 0,
+    "by_task": {
+      "Anomaly Detection": {
+        "correct": 261,
+        "total": 300,
+        "accuracy": 0.87
+      },
+      "Defect Analysis": {
+        "correct": 202,
+        "total": 216,
+        "accuracy": 0.9352
+      },
+      "Defect Classification": {
+        "correct": 165,
+        "total": 216,
+        "accuracy": 0.7639
+      },
+      "Defect Description": {
+        "correct": 183,
+        "total": 217,
+        "accuracy": 0.8433
+      },
+      "Defect Localization": {
+        "correct": 176,
+        "total": 213,
+        "accuracy": 0.8263
+      },
+      "Object Analysis": {
+        "correct": 75,
+        "total": 77,
+        "accuracy": 0.974
+      },
+      "Object Classification": {
+        "correct": 79,
+        "total": 79,
+        "accuracy": 1.0
+      },
+      "Object Details": {
+        "correct": 71,
+        "total": 79,
+        "accuracy": 0.8987
+      },
+      "Object Structure": {
+        "correct": 73,
+        "total": 75,
+        "accuracy": 0.9733
+      }
+    },
+    "by_category": {
+      "bottle": {
+        "correct": 63,
+        "total": 67,
+        "accuracy": 0.9403
+      },
+      "cable": {
+        "correct": 102,
+        "total": 121,
+        "accuracy": 0.843
+      },
+      "capsule": {
+        "correct": 98,
+        "total": 119,
+        "accuracy": 0.8235
+      },
+      "carpet": {
+        "correct": 100,
+        "total": 105,
+        "accuracy": 0.9524
+      },
+      "grid": {
+        "correct": 57,
+        "total": 65,
+        "accuracy": 0.8769
+      },
+      "hazelnut": {
+        "correct": 92,
+        "total": 100,
+        "accuracy": 0.92
+      },
+      "leather": {
+        "correct": 113,
+        "total": 115,
+        "accuracy": 0.9826
+      },
+      "metal_nut": {
+        "correct": 74,
+        "total": 84,
+        "accuracy": 0.881
+      },
+      "pill": {
+        "correct": 101,
+        "total": 124,
+        "accuracy": 0.8145
+      },
+      "screw": {
+        "correct": 114,
+        "total": 140,
+        "accuracy": 0.8143
+      },
+      "tile": {
+        "correct": 98,
+        "total": 104,
+        "accuracy": 0.9423
+      },
+      "toothbrush": {
+        "correct": 30,
+        "total": 35,
+        "accuracy": 0.8571
+      },
+      "transistor": {
+        "correct": 76,
+        "total": 90,
+        "accuracy": 0.8444
+      },
+      "wood": {
+        "correct": 59,
+        "total": 68,
+        "accuracy": 0.8676
+      },
+      "zipper": {
+        "correct": 108,
+        "total": 135,
+        "accuracy": 0.8
+      }
+    },
+    "by_domain_group": {
+      "object": {
+        "correct": 858,
+        "total": 1015,
+        "accuracy": 0.8453
+      },
+      "texture": {
+        "correct": 427,
+        "total": 457,
+        "accuracy": 0.9344
+      }
+    },
+    "label": "mvtec_base",
+    "elapsed_sec": 799.9,
+    "sec_per_question": 0.543
+  },
+  "visa_lora_zeroshot": {
+    "total": 1472,
+    "correct": 1346,
+    "accuracy": 0.9144,
+    "json_valid_rate": 1.0,
+    "unparsed_count": 0,
+    "by_task": {
+      "Anomaly Detection": {
+        "correct": 268,
+        "total": 300,
+        "accuracy": 0.8933
+      },
+      "Defect Analysis": {
+        "correct": 206,
+        "total": 216,
+        "accuracy": 0.9537
+      },
+      "Defect Classification": {
+        "correct": 178,
+        "total": 216,
+        "accuracy": 0.8241
+      },
+      "Defect Description": {
+        "correct": 208,
+        "total": 217,
+        "accuracy": 0.9585
+      },
+      "Defect Localization": {
+        "correct": 189,
+        "total": 213,
+        "accuracy": 0.8873
+      },
+      "Object Analysis": {
+        "correct": 74,
+        "total": 77,
+        "accuracy": 0.961
+      },
+      "Object Classification": {
+        "correct": 79,
+        "total": 79,
+        "accuracy": 1.0
+      },
+      "Object Details": {
+        "correct": 74,
+        "total": 79,
+        "accuracy": 0.9367
+      },
+      "Object Structure": {
+        "correct": 70,
+        "total": 75,
+        "accuracy": 0.9333
+      }
+    },
+    "by_category": {
+      "bottle": {
+        "correct": 62,
+        "total": 67,
+        "accuracy": 0.9254
+      },
+      "cable": {
+        "correct": 106,
+        "total": 121,
+        "accuracy": 0.876
+      },
+      "capsule": {
+        "correct": 103,
+        "total": 119,
+        "accuracy": 0.8655
+      },
+      "carpet": {
+        "correct": 100,
+        "total": 105,
+        "accuracy": 0.9524
+      },
+      "grid": {
+        "correct": 61,
+        "total": 65,
+        "accuracy": 0.9385
+      },
+      "hazelnut": {
+        "correct": 94,
+        "total": 100,
+        "accuracy": 0.94
+      },
+      "leather": {
+        "correct": 115,
+        "total": 115,
+        "accuracy": 1.0
+      },
+      "metal_nut": {
+        "correct": 80,
+        "total": 84,
+        "accuracy": 0.9524
+      },
+      "pill": {
+        "correct": 109,
+        "total": 124,
+        "accuracy": 0.879
+      },
+      "screw": {
+        "correct": 119,
+        "total": 140,
+        "accuracy": 0.85
+      },
+      "tile": {
+        "correct": 97,
+        "total": 104,
+        "accuracy": 0.9327
+      },
+      "toothbrush": {
+        "correct": 34,
+        "total": 35,
+        "accuracy": 0.9714
+      },
+      "transistor": {
+        "correct": 80,
+        "total": 90,
+        "accuracy": 0.8889
+      },
+      "wood": {
+        "correct": 63,
+        "total": 68,
+        "accuracy": 0.9265
+      },
+      "zipper": {
+        "correct": 123,
+        "total": 135,
+        "accuracy": 0.9111
+      }
+    },
+    "by_domain_group": {
+      "object": {
+        "correct": 910,
+        "total": 1015,
+        "accuracy": 0.8966
+      },
+      "texture": {
+        "correct": 436,
+        "total": 457,
+        "accuracy": 0.954
+      }
+    },
+    "label": "mvtec_visa_lora",
+    "elapsed_sec": 1065.3,
+    "sec_per_question": 0.724
+  }
+}

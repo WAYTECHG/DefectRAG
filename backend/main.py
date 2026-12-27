@@ -18,6 +18,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from .config import Settings, CATEGORIES
 from .storage import SQLiteRepository, now
 from .vision import ModelUnavailable, create_detector
+from .visual_triage import LocalVisualTriage, VisualTriageUnavailable
 from .rag import KnowledgeIndex, EvidenceWorkflow
 from .routes_reference import mount_reference_routes
 
@@ -33,7 +34,7 @@ def require_inspection_id(identifier: str) -> None:
         raise HTTPException(422, "Invalid inspection ID")
 
 
-def create_app(settings=None, detector=None, workflow=None, repository=None, gallery=None):
+def create_app(settings=None, detector=None, workflow=None, repository=None, gallery=None, visual_triage=None):
     settings = settings or Settings()
     settings.data.mkdir(parents=True, exist_ok=True)
     artifacts = settings.data / "artifacts"
@@ -57,10 +58,12 @@ def create_app(settings=None, detector=None, workflow=None, repository=None, gal
     detector = detector or create_detector(settings)
     if workflow is None:
         workflow = EvidenceWorkflow(settings, KnowledgeIndex(settings.root, settings.data / "index"))
+    triage_engine = visual_triage if visual_triage is not None else LocalVisualTriage(settings)
     app = FastAPI(title="DefectRAG", version="2.1.0", description="Industrial inspection and evidence workspace")
     app.state.repo = repo
     app.state.detector = detector
     app.state.workflow = workflow
+    app.state.visual_triage = triage_engine
     from .gallery import LocalGallery, mount_gallery
 
     if (
@@ -243,6 +246,7 @@ def create_app(settings=None, detector=None, workflow=None, repository=None, gal
                 "models": detector.cards(),
                 "encoder_configured": Path(settings.encoder).exists(),
                 "llm_model": settings.ollama_model,
+                "visual_triage_enabled": bool(triage_engine.is_configured()),
                 "local_sync_enabled": local_sync,
                 "personal_workspace_enabled": local_sync,
                 "auth_workflow_enabled": local_sync,
@@ -375,6 +379,41 @@ def create_app(settings=None, detector=None, workflow=None, repository=None, gal
     @app.get("/api/inspections/{identifier}/heatmap")
     def inspection_heatmap(identifier: str):
         return inspection_artifact(identifier, "heatmap")
+
+    @app.post("/api/inspections/{identifier}/visual-triage")
+    def run_visual_triage(identifier: str):
+        require_inspection_id(identifier)
+        record = require(identifier)
+        if not triage_engine.is_configured():
+            raise HTTPException(
+                503,
+                "Visual second check is not configured on this computer yet.",
+            )
+        try:
+            if local_sync:
+                raw_bytes = repo.artifact_bytes(identifier, "image")
+                with Image.open(BytesIO(raw_bytes)) as opened:
+                    image = opened.convert("RGB")
+                    image.load()
+            else:
+                image_path = artifacts / f"{identifier}.jpg"
+                if not image_path.is_file():
+                    raise HTTPException(404, "Saved inspection photo was not found")
+                with Image.open(image_path) as opened:
+                    image = opened.convert("RGB")
+                    image.load()
+        except HTTPException:
+            raise
+        except (OSError, UnidentifiedImageError) as exc:
+            raise HTTPException(422, "Saved inspection photo could not be read") from exc
+        try:
+            triage_result = triage_engine.inspect(image, record)
+        except VisualTriageUnavailable as exc:
+            raise HTTPException(503, str(exc)) from exc
+        except Exception as exc:  # noqa: BLE001 - report model failure cleanly as 503
+            log.exception("Visual second check failed")
+            raise HTTPException(503, "Visual second check failed to run.") from exc
+        return {"data": {"inspection_id": identifier, **triage_result}}
 
     class HumanReview(BaseModel):
         status: str = Field(pattern="^(Needs review|In review|Reviewed)$")

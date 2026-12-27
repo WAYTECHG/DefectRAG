@@ -54,6 +54,9 @@ export async function spaceFetch(path,options={}){
       }else data={records,errors,batch};
     }else if(options.method==='POST'&&endpoint==='/api/assistant'){
       data=await queued('/assistant',JSON.parse(options.body),token,workspace);
+    }else if(options.method==='POST'&&/^\/api\/inspections\/[a-f0-9]{32}\/visual-triage$/.test(endpoint)){
+      const inspection_id=endpoint.split('/')[3];
+      data=await queued('/visual_triage',{inspection_id},token,workspace);
     }else{
       const headers=new Headers(options.headers||{});
       headers.set('X-DefectRAG-Session',sessionKey());

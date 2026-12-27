@@ -1,0 +1,243 @@
+{
+  "model_id": "Qwen/Qwen3.5-4B",
+  "run_name": "qwen35_4b_mmad_visa_full_v1",
+  "before": {
+    "total": 1070,
+    "correct": 816,
+    "accuracy": 0.7626,
+    "json_valid_rate": 1.0,
+    "unparsed_count": 0,
+    "by_task": {
+      "Anomaly Detection": {
+        "correct": 158,
+        "total": 215,
+        "accuracy": 0.7349
+      },
+      "Defect Analysis": {
+        "correct": 95,
+        "total": 115,
+        "accuracy": 0.8261
+      },
+      "Defect Classification": {
+        "correct": 76,
+        "total": 120,
+        "accuracy": 0.6333
+      },
+      "Defect Description": {
+        "correct": 84,
+        "total": 120,
+        "accuracy": 0.7
+      },
+      "Defect Localization": {
+        "correct": 70,
+        "total": 120,
+        "accuracy": 0.5833
+      },
+      "Object Analysis": {
+        "correct": 75,
+        "total": 95,
+        "accuracy": 0.7895
+      },
+      "Object Classification": {
+        "correct": 86,
+        "total": 95,
+        "accuracy": 0.9053
+      },
+      "Object Details": {
+        "correct": 82,
+        "total": 95,
+        "accuracy": 0.8632
+      },
+      "Object Structure": {
+        "correct": 90,
+        "total": 95,
+        "accuracy": 0.9474
+      }
+    },
+    "by_category": {
+      "candle": {
+        "correct": 82,
+        "total": 100,
+        "accuracy": 0.82
+      },
+      "capsules": {
+        "correct": 60,
+        "total": 80,
+        "accuracy": 0.75
+      },
+      "cashew": {
+        "correct": 63,
+        "total": 75,
+        "accuracy": 0.84
+      },
+      "chewinggum": {
+        "correct": 57,
+        "total": 74,
+        "accuracy": 0.7703
+      },
+      "fryum": {
+        "correct": 57,
+        "total": 75,
+        "accuracy": 0.76
+      },
+      "macaroni1": {
+        "correct": 67,
+        "total": 100,
+        "accuracy": 0.67
+      },
+      "macaroni2": {
+        "correct": 67,
+        "total": 100,
+        "accuracy": 0.67
+      },
+      "pcb1": {
+        "correct": 84,
+        "total": 100,
+        "accuracy": 0.84
+      },
+      "pcb2": {
+        "correct": 74,
+        "total": 100,
+        "accuracy": 0.74
+      },
+      "pcb3": {
+        "correct": 77,
+        "total": 100,
+        "accuracy": 0.77
+      },
+      "pcb4": {
+        "correct": 80,
+        "total": 100,
+        "accuracy": 0.8
+      },
+      "pipe_fryum": {
+        "correct": 48,
+        "total": 66,
+        "accuracy": 0.7273
+      }
+    },
+    "label": "before_base",
+    "elapsed_sec": 420.0,
+    "sec_per_question": 0.393
+  },
+  "after": {
+    "total": 1070,
+    "correct": 999,
+    "accuracy": 0.9336,
+    "json_valid_rate": 1.0,
+    "unparsed_count": 0,
+    "by_task": {
+      "Anomaly Detection": {
+        "correct": 194,
+        "total": 215,
+        "accuracy": 0.9023
+      },
+      "Defect Analysis": {
+        "correct": 107,
+        "total": 115,
+        "accuracy": 0.9304
+      },
+      "Defect Classification": {
+        "correct": 111,
+        "total": 120,
+        "accuracy": 0.925
+      },
+      "Defect Description": {
+        "correct": 108,
+        "total": 120,
+        "accuracy": 0.9
+      },
+      "Defect Localization": {
+        "correct": 107,
+        "total": 120,
+        "accuracy": 0.8917
+      },
+      "Object Analysis": {
+        "correct": 94,
+        "total": 95,
+        "accuracy": 0.9895
+      },
+      "Object Classification": {
+        "correct": 94,
+        "total": 95,
+        "accuracy": 0.9895
+      },
+      "Object Details": {
+        "correct": 92,
+        "total": 95,
+        "accuracy": 0.9684
+      },
+      "Object Structure": {
+        "correct": 92,
+        "total": 95,
+        "accuracy": 0.9684
+      }
+    },
+    "by_category": {
+      "candle": {
+        "correct": 92,
+        "total": 100,
+        "accuracy": 0.92
+      },
+      "capsules": {
+        "correct": 75,
+        "total": 80,
+        "accuracy": 0.9375
+      },
+      "cashew": {
+        "correct": 72,
+        "total": 75,
+        "accuracy": 0.96
+      },
+      "chewinggum": {
+        "correct": 71,
+        "total": 74,
+        "accuracy": 0.9595
+      },
+      "fryum": {
+        "correct": 68,
+        "total": 75,
+        "accuracy": 0.9067
+      },
+      "macaroni1": {
+        "correct": 93,
+        "total": 100,
+        "accuracy": 0.93
+      },
+      "macaroni2": {
+        "correct": 94,
+        "total": 100,
+        "accuracy": 0.94
+      },
+      "pcb1": {
+        "correct": 98,
+        "total": 100,
+        "accuracy": 0.98
+      },
+      "pcb2": {
+        "correct": 94,
+        "total": 100,
+        "accuracy": 0.94
+      },
+      "pcb3": {
+        "correct": 88,
+        "total": 100,
+        "accuracy": 0.88
+      },
+      "pcb4": {
+        "correct": 92,
+        "total": 100,
+        "accuracy": 0.92
+      },
+      "pipe_fryum": {
+        "correct": 62,
+        "total": 66,
+        "accuracy": 0.9394
+      }
+    },
+    "label": "after_lora",
+    "elapsed_sec": 461.6,
+    "sec_per_question": 0.431
+  },
+  "overall_delta": 0.171
+}

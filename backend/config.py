@@ -33,5 +33,8 @@ class Settings:
     profile: str = os.getenv("DEFECTRAG_PROFILE", "auto")
     ollama_url: str = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
     ollama_model: str = os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
+    vlm_model_id: str = os.getenv("DEFECTRAG_VLM_MODEL", "Qwen/Qwen3.5-4B")
+    vlm_adapter: str = os.getenv("DEFECTRAG_VLM_ADAPTER", str(ROOT / "models" / "vlm_qwen35_adapter"))
+    vlm_quantization: str = os.getenv("DEFECTRAG_VLM_QUANT", "auto")
     max_upload: int = 10 * 1024 * 1024
     max_pixels: int = 25_000_000
