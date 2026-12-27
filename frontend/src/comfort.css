@@ -1405,6 +1405,81 @@ footer > span:first-child { flex: 1; }
   table.stackable td small { padding-left: 94px; }
 }
 
+/* Visual second check panel */
+.visual-triage {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.visual-triage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.visual-triage-head h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.visual-triage-result {
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.visual-triage-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.visual-triage-pill {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.visual-triage-pill.ok {
+  color: var(--ok);
+}
+
+.visual-triage-pill.bad {
+  color: var(--bad);
+}
+
+.visual-triage-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.visual-triage-grid dt {
+  font-size: 12.5px;
+  color: var(--text-hint);
+  margin-bottom: 2px;
+}
+
+.visual-triage-grid dd {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 550;
+  color: var(--text-strong);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

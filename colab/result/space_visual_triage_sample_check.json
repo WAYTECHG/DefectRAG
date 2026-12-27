@@ -1,0 +1,242 @@
+[
+  {
+    "file": "candle_anomalous.jpg",
+    "category": "candle",
+    "truth": "defect",
+    "detector": "Anomalous",
+    "vlm_defect": true,
+    "defect_type": "Irregular piece missing or broken wax",
+    "location": "Top left.",
+    "ms": 2975
+  },
+  {
+    "file": "candle_good.jpg",
+    "category": "candle",
+    "truth": "normal",
+    "detector": "Good",
+    "vlm_defect": false,
+    "defect_type": "",
+    "location": "",
+    "ms": 1486
+  },
+  {
+    "file": "capsules_anomalous.jpg",
+    "category": "capsules",
+    "truth": "defect",
+    "detector": "Anomalous",
+    "vlm_defect": true,
+    "defect_type": "Discoloration or dark spot",
+    "location": "Center.",
+    "ms": 2831
+  },
+  {
+    "file": "capsules_good.jpg",
+    "category": "capsules",
+    "truth": "normal",
+    "detector": "Good",
+    "vlm_defect": false,
+    "defect_type": "",
+    "location": "",
+    "ms": 1482
+  },
+  {
+    "file": "cashew_anomalous.jpg",
+    "category": "cashew",
+    "truth": "defect",
+    "detector": "Anomalous",
+    "vlm_defect": true,
+    "defect_type": "Surface scratch or discoloration",
+    "location": "Bottom area.",
+    "ms": 3109
+  },
+  {
+    "file": "cashew_good.jpg",
+    "category": "cashew",
+    "truth": "normal",
+    "detector": "Uncertain",
+    "vlm_defect": false,
+    "defect_type": "Surface scratch or discoloration",
+    "location": "Bottom area.",
+    "ms": 3270
+  },
+  {
+    "file": "chewinggum_anomalous.jpg",
+    "category": "chewinggum",
+    "truth": "defect",
+    "detector": "Anomalous",
+    "vlm_defect": true,
+    "defect_type": "Corner missing or chipped edge",
+    "location": "Bottom area.",
+    "ms": 3150
+  },
+  {
+    "file": "chewinggum_good.jpg",
+    "category": "chewinggum",
+    "truth": "normal",
+    "detector": "Uncertain",
+    "vlm_defect": false,
+    "defect_type": "Corner missing or chipped edge",
+    "location": "Bottom area.",
+    "ms": 3577
+  },
+  {
+    "file": "fryum_anomalous.jpg",
+    "category": "fryum",
+    "truth": "defect",
+    "detector": "Anomalous",
+    "vlm_defect": true,
+    "defect_type": "Burnt spot or discoloration",
+    "location": "Center.",
+    "ms": 2829
+  },
+  {
+    "file": "fryum_good.jpg",
+    "category": "fryum",
+    "truth": "normal",
+    "detector": "Good",
+    "vlm_defect": false,
+    "defect_type": "",
+    "location": "",
+    "ms": 1523
+  },
+  {
+    "file": "macaroni1_anomalous.jpg",
+    "category": "macaroni1",
+    "truth": "defect",
+    "detector": "Anomalous",
+    "vlm_defect": true,
+    "defect_type": "Chip around edge or corner",
+    "location": "Bottom area.",
+    "ms": 1924
+  },
+  {
+    "file": "macaroni1_good.jpg",
+    "category": "macaroni1",
+    "truth": "normal",
+    "detector": "Uncertain",
+    "vlm_defect": true,
+    "defect_type": "Chip around edge or corner",
+    "location": "Bottom area.",
+    "ms": 1900
+  },
+  {
+    "file": "macaroni2_anomalous.jpg",
+    "category": "macaroni2",
+    "truth": "defect",
+    "detector": "Anomalous",
+    "vlm_defect": true,
+    "defect_type": "Surface stain or discoloration",
+    "location": "Top right.",
+    "ms": 3182
+  },
+  {
+    "file": "macaroni2_good.jpg",
+    "category": "macaroni2",
+    "truth": "normal",
+    "detector": "Good",
+    "vlm_defect": false,
+    "defect_type": "",
+    "location": "",
+    "ms": 1569
+  },
+  {
+    "file": "pcb1_anomalous.jpg",
+    "category": "pcb1",
+    "truth": "defect",
+    "detector": "Anomalous",
+    "vlm_defect": true,
+    "defect_type": "Solder defect or bridge",
+    "location": "Top left.",
+    "ms": 3292
+  },
+  {
+    "file": "pcb1_good.jpg",
+    "category": "pcb1",
+    "truth": "normal",
+    "detector": "Good",
+    "vlm_defect": false,
+    "defect_type": "",
+    "location": "",
+    "ms": 598
+  },
+  {
+    "file": "pcb2_anomalous.jpg",
+    "category": "pcb2",
+    "truth": "defect",
+    "detector": "Good",
+    "vlm_defect": true,
+    "defect_type": "Bent or misaligned component",
+    "location": "Bottom area.",
+    "ms": 1963
+  },
+  {
+    "file": "pcb2_good.jpg",
+    "category": "pcb2",
+    "truth": "normal",
+    "detector": "Anomalous",
+    "vlm_defect": true,
+    "defect_type": "Bent or misaligned component",
+    "location": "Bottom area.",
+    "ms": 1985
+  },
+  {
+    "file": "pcb3_anomalous.jpg",
+    "category": "pcb3",
+    "truth": "defect",
+    "detector": "Anomalous",
+    "vlm_defect": true,
+    "defect_type": "Solder flaw or burnt mark",
+    "location": "Bottom area.",
+    "ms": 1919
+  },
+  {
+    "file": "pcb3_good.jpg",
+    "category": "pcb3",
+    "truth": "normal",
+    "detector": "Good",
+    "vlm_defect": false,
+    "defect_type": "",
+    "location": "",
+    "ms": 586
+  },
+  {
+    "file": "pcb4_anomalous.jpg",
+    "category": "pcb4",
+    "truth": "defect",
+    "detector": "Anomalous",
+    "vlm_defect": true,
+    "defect_type": "Extra or misplaced component",
+    "location": "Bottom area.",
+    "ms": 2066
+  },
+  {
+    "file": "pcb4_good.jpg",
+    "category": "pcb4",
+    "truth": "normal",
+    "detector": "Good",
+    "vlm_defect": false,
+    "defect_type": "",
+    "location": "",
+    "ms": 590
+  },
+  {
+    "file": "pipe_fryum_anomalous.jpg",
+    "category": "pipe_fryum",
+    "truth": "defect",
+    "detector": "Anomalous",
+    "vlm_defect": true,
+    "defect_type": "Dark spot or discoloration",
+    "location": "Bottom area.",
+    "ms": 1890
+  },
+  {
+    "file": "pipe_fryum_good.jpg",
+    "category": "pipe_fryum",
+    "truth": "normal",
+    "detector": "Good",
+    "vlm_defect": false,
+    "defect_type": "",
+    "location": "",
+    "ms": 611
+  }
+]
