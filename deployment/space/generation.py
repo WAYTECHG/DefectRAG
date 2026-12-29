@@ -53,14 +53,17 @@ class CpuBGE(Embeddings):
         return self.embed_documents(['Represent this sentence for searching relevant passages: '+text])[0]
 
 
-# Fine-tuned Qwen2.5-3B-Instruct (QLoRA adapter merged into the base weights, bf16, about 6 GB).
-# Results: docs/QWEN_FINETUNING_RESULTS.md. Improved using Qwen (Qwen Research License, non-commercial).
+# Unified Qwen3.5-4B LoRA (Visual second check + Evidence Assistant in one model) is default on Space.
+# Set DEFECTRAG_UNIFIED_LLM=0 to roll back to the standalone Qwen2.5-3B-Instruct evidence model.
+USE_UNIFIED_LLM = os.getenv('DEFECTRAG_UNIFIED_LLM', '1') == '1'
+
+# Fallback standalone Qwen2.5-3B-Instruct (QLoRA merged, bf16, ~6 GB) when DEFECTRAG_UNIFIED_LLM=0.
 MODEL_ID=os.getenv('DEFECTRAG_MODEL_ID','Wizzas/defectrag-qwen2.5-3b-evidence')
 REVISION=os.getenv('DEFECTRAG_MODEL_REVISION','e6308fa8d6428895403d62e6ba77bcf6555a540d')  # pinned upload commit
-HF_TOKEN=os.getenv('HF_TOKEN')  # Space secret; needed while the model repo is private
+HF_TOKEN=os.getenv('HF_TOKEN')  # Space secret; needed while the fallback model repo is private
 TOKENIZER=None
 MODEL=None
-if os.getenv('SPACES_ZERO_GPU')=='1' and os.getenv('DEFECTRAG_LIVE_RAG')=='1':
+if os.getenv('SPACES_ZERO_GPU')=='1' and os.getenv('DEFECTRAG_LIVE_RAG')=='1' and not USE_UNIFIED_LLM:
     if not REVISION:
         raise RuntimeError('Set DEFECTRAG_MODEL_REVISION to the pinned commit of the fine-tuned model')
     # Download/cache in the Space only. Never place another 6 GB on the laptop.
@@ -72,7 +75,7 @@ if os.getenv('SPACES_ZERO_GPU')=='1' and os.getenv('DEFECTRAG_LIVE_RAG')=='1':
 
 @spaces.GPU(duration=45)
 @torch.inference_mode()
-def generate_text(prompt: str, schema: dict) -> dict:
+def _generate_legacy_qwen25(prompt: str, schema: dict) -> dict:
     if MODEL is None or TOKENIZER is None:
         raise RuntimeError('Cloud generation model is not loaded')
     messages=[{'role':'system','content':'Follow the application instructions. Return only valid JSON matching the supplied schema. No markdown fences or commentary.'},
@@ -90,3 +93,11 @@ def generate_text(prompt: str, schema: dict) -> dict:
         'device':torch.cuda.get_device_name(),'zero_gpu':True,'generation_ms':round((time.perf_counter()-start)*1000,2),
         'input_tokens':int(values['input_ids'].shape[-1]),'output_tokens':int(output.shape[-1]-values['input_ids'].shape[-1]),
         'peak_gpu_mb':round(torch.cuda.max_memory_allocated()/1024**2,2)}}
+
+
+def generate_text(prompt: str, schema: dict) -> dict:
+    if USE_UNIFIED_LLM:
+        from deployment.space.visual_triage_gpu import generate_evidence_gpu
+
+        return generate_evidence_gpu(prompt, schema)
+    return _generate_legacy_qwen25(prompt, schema)
