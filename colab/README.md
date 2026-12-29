@@ -11,6 +11,7 @@ This folder does **not** modify the live DefectRAG backend, frontend, or Hugging
 - [qwen35_unified_defectrag.ipynb](qwen35_unified_defectrag.ipynb) — unified single-adapter Qwen3.5-4B LoRA training combining MMAD VisA visual MCQ, grounded open-ended visual summaries, and DefectRAG's 400 evidence-citation examples (`colab/data/evidence_train_v2.jsonl`, evaluated on the 100 held-out items in `colab/data/evidence_test.jsonl`). Uses a modality-grouped batch sampler so pure-multimodal and pure-text micro-batches train together cleanly.
 - [result/comparison_summary.json](result/comparison_summary.json) — saved held-out VisA before/after benchmark summary (`76.26% → 93.36%`).
 - [result/mvtec_transfer_summary.json](result/mvtec_transfer_summary.json) — saved zero-shot MVTec transfer summary (`87.30% → 91.44%`).
+- [result/comparison_summary_unified.json](result/comparison_summary_unified.json) — saved unified Qwen3.5-4B LoRA benchmark across all 3 tasks (Visual MCQ `76.17% → 93.27%`, Visual Open detection `65.12% → 93.95%`, Evidence citations `72.50% → 92.50%` with `0.0%` false answers on 20 unanswerable questions and `100%` strict JSON). Adapter: `Wizzas/defectrag-qwen35-4b-unified-adapter` @ `ba6627dc1ab1e5544a1a68594c03ce40c213875c`.
 
 ### Unified Notebook Data Setup
 

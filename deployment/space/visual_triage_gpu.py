@@ -1,6 +1,7 @@
-"""ZeroGPU runner for the fine-tuned Qwen3.5-4B visual second-check adapter on the Space."""
+"""ZeroGPU runner for the unified Qwen3.5-4B LoRA adapter (Visual second check + Evidence Assistant)."""
 
 import os
+import re
 import time
 from pathlib import Path
 from typing import Any
@@ -25,11 +26,18 @@ from backend.visual_triage import (
 )
 
 BASE_MODEL_ID = os.getenv("DEFECTRAG_VLM_MODEL", "Qwen/Qwen3.5-4B")
-ADAPTER_REPO_ID = os.getenv("DEFECTRAG_VLM_ADAPTER_ID", "Wizzas/defectrag-qwen35-4b-vlm-adapter")
-ADAPTER_REVISION = os.getenv("DEFECTRAG_VLM_ADAPTER_REVISION", "4345c4365728467a69d2292047dac166bb952e21")
+ADAPTER_REPO_ID = os.getenv("DEFECTRAG_VLM_ADAPTER_ID", "Wizzas/defectrag-qwen35-4b-unified-adapter")
+ADAPTER_REVISION = os.getenv("DEFECTRAG_VLM_ADAPTER_REVISION", "ba6627dc1ab1e5544a1a68594c03ce40c213875c")
 # Adapter repo is public; avoid sending a repo-scoped Space HF_TOKEN that lacks access to other repos.
 ADAPTER_TOKEN: str | bool = os.getenv("DEFECTRAG_VLM_TOKEN") or False
 ENABLED = os.getenv("DEFECTRAG_VLM_ENABLED", "1") == "1" and bool(ADAPTER_REVISION)
+
+EVIDENCE_SYSTEM_PROMPT = (
+    "Follow the application instructions. Return only valid JSON matching the supplied schema. "
+    "No markdown fences or commentary."
+)
+MAX_EVIDENCE_INPUT_TOKENS = 4096
+MAX_EVIDENCE_NEW_TOKENS = 384
 
 VLM_PROCESSOR: Any = None
 VLM_MODEL: Any = None
@@ -200,6 +208,81 @@ def run_visual_triage_gpu(
         "checks": checks,
         "device": torch.cuda.get_device_name(),
         "inference_ms": elapsed_ms,
+    }
+
+
+def _clean_json_text(raw_text: str) -> str:
+    text = raw_text.strip()
+    if "</think>" in text:
+        text = text.split("</think>", 1)[1].strip()
+    fence_match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, flags=re.DOTALL)
+    if fence_match:
+        return fence_match.group(1).strip()
+    return text
+
+
+@spaces.GPU(duration=45)
+@torch.inference_mode()
+def generate_evidence_gpu(prompt: str, schema: dict) -> dict[str, Any]:
+    """Generate grounded evidence citations using the same unified Qwen3.5-4B model in VRAM."""
+    del schema  # Unified adapter was trained on the exact EvidenceWorkflow prompt contract.
+    if not is_available():
+        raise RuntimeError("Unified Qwen3.5-4B model is not loaded on this Space")
+
+    if next(VLM_MODEL.parameters()).device.type != "cuda":
+        VLM_MODEL.to("cuda")
+
+    messages = [
+        {"role": "system", "content": EVIDENCE_SYSTEM_PROMPT},
+        {"role": "user", "content": prompt},
+    ]
+    prompt_text = VLM_PROCESSOR.apply_chat_template(
+        messages,
+        tokenize=False,
+        add_generation_prompt=True,
+        enable_thinking=False,
+    )
+    inputs = VLM_PROCESSOR.tokenizer(
+        [prompt_text],
+        return_tensors="pt",
+    )
+    input_len = int(inputs["input_ids"].shape[-1])
+    if input_len > MAX_EVIDENCE_INPUT_TOKENS:
+        raise ValueError("Evidence request exceeds the bounded generation context")
+
+    inputs = {key: value.to("cuda") for key, value in inputs.items()}
+    torch.cuda.reset_peak_memory_stats()
+    started = time.perf_counter()
+
+    output_ids = VLM_MODEL.generate(
+        **inputs,
+        max_new_tokens=MAX_EVIDENCE_NEW_TOKENS,
+        do_sample=False,
+        use_cache=True,
+        pad_token_id=VLM_PROCESSOR.tokenizer.pad_token_id,
+    )
+    torch.cuda.synchronize()
+
+    generated_ids = output_ids[0, input_len:]
+    raw_text = VLM_PROCESSOR.tokenizer.decode(generated_ids, skip_special_tokens=True).strip()
+    cleaned_json = _clean_json_text(raw_text)
+
+    elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
+    peak_gpu_mb = round(torch.cuda.max_memory_allocated() / 1024**2, 2)
+    return {
+        "json": cleaned_json,
+        "metadata": {
+            "provider": "in_space_unified_qwen35",
+            "model": ADAPTER_REPO_ID,
+            "base_model": BASE_MODEL_ID,
+            "revision": ADAPTER_REVISION,
+            "device": torch.cuda.get_device_name(),
+            "zero_gpu": True,
+            "generation_ms": elapsed_ms,
+            "input_tokens": input_len,
+            "output_tokens": int(generated_ids.shape[-1]),
+            "peak_gpu_mb": peak_gpu_mb,
+        },
     }
 
 

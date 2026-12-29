@@ -1,0 +1,6 @@
+# Unified Qwen3.5-4B LoRA (Visual second check + Evidence Assistant in one model) (2026-12-29)
+colab/README.md
+colab/result/comparison_summary_unified.json
+deployment/space/generation.py
+deployment/space/visual_triage_gpu.py
+docs/GITHUB_UPDATE_20261229.txt

@@ -1,0 +1,113 @@
+{
+  "model_id": "Qwen/Qwen3.5-4B",
+  "run_name": "qwen35_4b_unified_full_v1",
+  "run_mode": "full",
+  "before": {
+    "visual_mcq": {
+      "total": 1070,
+      "accuracy": 0.7617,
+      "ci95": [
+        0.7352,
+        0.7862
+      ],
+      "strict_json_rate": 1.0,
+      "by_task_type": {
+        "Anomaly Detection": 0.7302,
+        "Defect Analysis": 0.8174,
+        "Defect Classification": 0.6333,
+        "Defect Description": 0.7,
+        "Defect Localization": 0.6,
+        "Object Analysis": 0.7895,
+        "Object Classification": 0.9053,
+        "Object Details": 0.8632,
+        "Object Structure": 0.9368
+      }
+    },
+    "visual_open": {
+      "total": 215,
+      "strict_json_rate": 1.0,
+      "defect_detected_accuracy": 0.6512,
+      "anomalous_type_keyword_recall": 0.2167,
+      "anomalous_location_keyword_recall": 0.6
+    },
+    "evidence_citation": {
+      "total": 100,
+      "answerable": 80,
+      "unanswerable": 20,
+      "correct_all": {
+        "k": 58,
+        "n": 80,
+        "rate": 0.725,
+        "ci95": [
+          0.6186,
+          0.8108
+        ]
+      },
+      "correct_given_retrieval": {
+        "k": 58,
+        "n": 78,
+        "rate": 0.7436
+      },
+      "wrong_source_rate": 0.25,
+      "no_answer_on_answerable_rate": 0.025,
+      "false_answer_on_unanswerable_rate": 0.4,
+      "strict_json_rate": 0.9773
+    }
+  },
+  "after": {
+    "visual_mcq": {
+      "total": 1070,
+      "accuracy": 0.9327,
+      "ci95": [
+        0.9161,
+        0.9462
+      ],
+      "strict_json_rate": 1.0,
+      "by_task_type": {
+        "Anomaly Detection": 0.9349,
+        "Defect Analysis": 0.887,
+        "Defect Classification": 0.925,
+        "Defect Description": 0.8667,
+        "Defect Localization": 0.9083,
+        "Object Analysis": 0.9789,
+        "Object Classification": 0.9895,
+        "Object Details": 0.9684,
+        "Object Structure": 0.9684
+      }
+    },
+    "visual_open": {
+      "total": 215,
+      "strict_json_rate": 1.0,
+      "defect_detected_accuracy": 0.9395,
+      "anomalous_type_keyword_recall": 0.575,
+      "anomalous_location_keyword_recall": 0.7583
+    },
+    "evidence_citation": {
+      "total": 100,
+      "answerable": 80,
+      "unanswerable": 20,
+      "correct_all": {
+        "k": 74,
+        "n": 80,
+        "rate": 0.925,
+        "ci95": [
+          0.8459,
+          0.9652
+        ]
+      },
+      "correct_given_retrieval": {
+        "k": 74,
+        "n": 78,
+        "rate": 0.9487
+      },
+      "wrong_source_rate": 0.025,
+      "no_answer_on_answerable_rate": 0.05,
+      "false_answer_on_unanswerable_rate": 0.0,
+      "strict_json_rate": 1.0
+    }
+  },
+  "prior_single_task_baselines": {
+    "visa_only_qwen35_4b_mcq_accuracy": 0.9336,
+    "qwen25_3b_evidence_correct_all": 0.8875
+  }
+}
