@@ -16,7 +16,7 @@ Inspect product photos for unusual appearance, highlight where differences appea
 ## Core Capabilities
 
 - **Visual inspection:** Fine-tuned DINOv2 ViT-S/14 + farthest-point coreset memory across 12 VisA products, producing difference scores, patch-level highlight overlays, side-by-side comparison, and nearest normal reference photos.
-- **Evidence-grounded assistant:** BGE retrieval + LangGraph routing + QLoRA fine-tuned Qwen2.5-3B with quote, citation, and number checks; score/verdict questions are answered directly from saved measurements.
+- **Visual second check & evidence assistant:** A single unified **Qwen3.5-4B LoRA** adapter (Apache-2.0) serves both the optional visual second check (comparing the photo against its closest normal reference) and the evidence-grounded assistant (BGE retrieval + LangGraph routing + quote, citation, and number checks). Score/verdict questions are answered directly from saved measurements.
 - **Team review & Corrective Actions:** Supabase Auth with developer approval, native TOTP MFA, row-level security, private personal workspaces, explicit team sharing, structured human reviews (`Accept` / `Hold` / `Reject`), and Corrective Action cases with automated email notifications via n8n.
 
 > **Operating scope:** Appearance screening aid on benchmark products. Scores are distances from normal references, not defect probabilities; a person makes the final product decision.
@@ -27,7 +27,9 @@ Inspect product photos for unusual appearance, highlight where differences appea
 |---|---|---|---|
 | **Visual detector** *(deployed)* | VisA official test split (12 products, 2,162 photos, uniform q95 rule) | **0.971** AUROC · **90.7%** caught · **7.0%** normal flagged *(baseline: 0.950)* | [Detector Model Card](docs/model-cards/DETECTOR_MODEL_CARD.md) |
 | **Generalisation check** | MVTec AD (15 unseen products, 1,725 photos, single run) | **0.992** image AUROC *(coreset gain confirmed; VisA fine-tune neutral)* | [MVTec AD Evaluation](docs/MVTEC_EVALUATION.md) |
-| **Evidence assistant** | 100 held-out questions (80 answerable, 20 unanswerable) | **89%** exact citation *(4-bit, 0/20 false answers)* · **92%** on Space *(16-bit)* | [Language Model Card](docs/model-cards/QWEN_MODEL_CARD.md) |
+| **Unified VLM & assistant** *(deployed)* | VisA MMAD (1,070 MCQ, 215 open) + 100 held-out evidence QA | **93.3%** MCQ · **94.0%** open detection · **92.5%** exact citation *(74/80, 0/20 false, 100% JSON)* | [Colab Summary](colab/result/comparison_summary_unified.json) |
+| **VLM zero-shot transfer** | MMAD DS-MVTec (15 unseen products, 1,472 QA pairs) | **87.3% → 91.4%** *(+4.1 pts, 95% CI [+2.3%, +5.9%], 12/15 products improved)* | [MVTec Transfer Summary](colab/result/mvtec_transfer_summary.json) |
+| **Prior evidence model** *(replaced)* | 100 held-out questions (Qwen2.5-3B QLoRA, rollback flag available) | **89%** exact citation *(4-bit, 0/20 false)* · **92%** on Space *(16-bit)* | [Language Model Card](docs/model-cards/QWEN_MODEL_CARD.md) |
 
 Full per-product breakdowns, ablations, negative results, and caveats live in [Detector Experiments](docs/ENCODER_DIAGNOSTIC.md) and [Qwen Fine-Tuning Results](docs/QWEN_FINETUNING_RESULTS.md).
 
@@ -40,7 +42,7 @@ Full per-product breakdowns, ablations, negative results, and caveats live in [D
   </picture>
 </p>
 
-- **Stack:** FastAPI, PyTorch 2.8, DINOv2, Qwen2.5-3B, BGE, LangGraph, React 19, Vite 6, Supabase (Auth, Postgres RLS, Storage, Edge Functions), n8n, Hugging Face Spaces (ZeroGPU), AWS Lightsail + Lambda + CloudWatch.
+- **Stack:** FastAPI, PyTorch 2.8, DINOv2, Qwen3.5-4B LoRA, BGE, LangGraph, React 19, Vite 6, Supabase (Auth, Postgres RLS, Storage, Edge Functions), n8n, Hugging Face Spaces (ZeroGPU), AWS Lightsail + Lambda + CloudWatch.
 - **Details:** See [Architecture](docs/ARCHITECTURE.md), [Security](docs/SECURITY.md), and [Operations](docs/OPERATIONS.md).
 
 ## Quick Start
@@ -99,4 +101,4 @@ results/            Published evaluation summaries
 Application code is licensed under [MIT](LICENSE). Models and datasets retain their respective licences — see [Third-Party Notices](docs/THIRD_PARTY_NOTICES.md).
 
 - **Datasets:** [VisA](https://github.com/amazon-science/spot-diff) (CC BY 4.0) · [MVTec AD](https://www.mvtec.com/company/research/datasets/mvtec-ad) (CC BY-NC-SA 4.0, evaluation only).
-- **Models:** [DINOv2](https://github.com/facebookresearch/dinov2) (Apache-2.0, modified fine-tuned weights) · [Qwen2.5-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct) (**Improved using Qwen**, Qwen Research License, non-commercial) · [BGE-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5).
+- **Models:** [DINOv2](https://github.com/facebookresearch/dinov2) (Apache-2.0, modified fine-tuned weights) · [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) (Apache-2.0, unified LoRA adapter) · [Qwen2.5-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct) (**Improved using Qwen**, prior fallback model, Qwen Research License) · [BGE-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5).
