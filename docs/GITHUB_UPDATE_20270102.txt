@@ -4,3 +4,4 @@ backend/references.py
 backend/vision.py
 deployment/space/visual_triage_gpu.py
 docs/GITHUB_UPDATE_20270102.txt
+frontend/tests/teamNavigation.test.mjs

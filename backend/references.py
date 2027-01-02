@@ -17,13 +17,13 @@ def descriptor(tokens, mask):
     """Unit-length mean of the foreground patch features (all patches if the mask is empty)."""
     features = F.normalize(tokens.float(), dim=-1)
     if isinstance(mask, torch.Tensor):
-        keep = mask.to(device=features.device, dtype=torch.bool)
-        if bool(keep.any()):
-            features = features[keep]
+        keep_tensor = mask.to(device=features.device, dtype=torch.bool)
+        if bool(keep_tensor.any()):
+            features = features[keep_tensor]
     else:
-        keep = np.asarray(mask, dtype=bool)
-        if keep.any():
-            features = features[torch.as_tensor(keep, device=features.device)]
+        keep_array = np.asarray(mask, dtype=bool)
+        if keep_array.any():
+            features = features[torch.as_tensor(keep_array, device=features.device)]
     return F.normalize(features.mean(0), dim=0)
 
 
