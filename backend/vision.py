@@ -110,9 +110,22 @@ def distances(patches, bank):
     """For each patch, return its distance to the closest normal patch in the memory bank.
 
     Features are unit length, so the largest dot product is the highest cosine similarity and
-    the distance is 1 minus it. The bank is processed in chunks to bound memory use.
+    the distance is 1 minus it. On CUDA, uses a single Tensor Core GEMM (or bounded chunks
+    for very large inputs); on CPU, chunks by 2048 to stay within L3 cache.
     """
-    # Chunk bank to keep peak allocations bounded on CPU and GPU.
+    if patches.device.type == "cuda":
+        query = patches.to(dtype=bank.dtype)
+        max_elements = 64_000_000
+        if len(query) * len(bank) <= max_elements:
+            best = (query @ bank.T).amax(dim=1).float()
+        else:
+            chunk_size = max(2048, max_elements // max(1, len(query)))
+            best = torch.full((len(query),), -1.0, device=query.device, dtype=torch.float32)
+            for chunk in bank.split(chunk_size):
+                best = torch.maximum(best, (query @ chunk.T).amax(dim=1).float())
+        return (1.0 - best).clamp_min(0)
+
+    # Chunk bank on CPU to keep peak allocations bounded and L3-friendly.
     best = torch.full((len(patches),), -1.0, device=patches.device)
     for chunk in bank.split(2048):
         best = torch.maximum(best, (patches @ chunk.T).amax(dim=1))

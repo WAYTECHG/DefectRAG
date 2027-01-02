@@ -10,6 +10,7 @@ import {reviewBody} from '../src/workflow.mjs';
 
 const require=createRequire(new URL('../package.json',import.meta.url));
 const React=require('react');
+const FUTURE_DUE_DATE=new Date(Date.now()+7*86400e3).toISOString().slice(0,10);
 const tick=()=>new Promise(r=>setImmediate(r));
 const compiled={};
 async function component(name){
@@ -147,7 +148,7 @@ test('an accepted or held inspection explains its actual review without disablin
 });
 
 test('refresh retains assignment and update drafts; concurrent case versions require explicit replacement',async()=>{
- const f=teamFixture();f.cases.push({id:'case',inspection_id:f.inspection.id,owner_id:f.actor().id,supervisor_id:'22222222-2222-4222-8222-222222222222',state:'Assigned',version:1,due_at:'2027-01-01'});
+ const f=teamFixture();f.cases.push({id:'case',inspection_id:f.inspection.id,owner_id:f.actor().id,supervisor_id:'22222222-2222-4222-8222-222222222222',state:'Assigned',version:1,due_at:FUTURE_DUE_DATE});
  const m=await mount('CorrectiveActions',{user:f.actor(),inspection:f.inspection,notes:[]},f);
  await enter(m,'What needs fixing?','Draft must survive background refresh','onInput');
  m.button('Details').props.onClick();await m.settle();await enter(m,'What changed or was fixed?','Unsaved progress note','onInput');
@@ -189,7 +190,7 @@ test('double submission sends one create request; server failure keeps the draft
 
 test('an existing review case opens its assignment rather than offering a duplicate creation',async()=>{
  const f=teamFixture();f.notes.push({body:reviewBody('Reviewed','Reject'),id:'review',created_at:'2026-10-26'});
- f.cases.push({id:'case',review_id:'review',inspection_id:f.inspection.id,owner_id:f.actor().id,supervisor_id:'22222222-2222-4222-8222-222222222222',state:'Assigned',version:1,due_at:'2027-01-01'});
+ f.cases.push({id:'case',review_id:'review',inspection_id:f.inspection.id,owner_id:f.actor().id,supervisor_id:'22222222-2222-4222-8222-222222222222',state:'Assigned',version:1,due_at:FUTURE_DUE_DATE});
  const m=await mount('CorrectiveActions',{user:f.actor(),inspection:f.inspection,notes:f.notes},f);
  assert.match(m.text(),/already has a case/);assert.equal(m.button('Create corrective action').props.disabled,true);
  m.button('Open existing case').props.onClick();await m.settle();assert.ok(m.button('Save case update'));
@@ -200,7 +201,7 @@ test('switching inspections clears the prior assignment draft and requires a new
  const f=teamFixture(),review={body:reviewBody('Reviewed','Reject'),id:'review',created_at:'2026-10-26'};
  const m=await mount('CorrectiveActions',{user:f.actor(),inspection:f.inspection,notes:[review]},f);
  const inputFor=label=>nodes(m.find(n=>n.type==='label'&&text(n).startsWith(label))[0],n=>['select','textarea','input'].includes(n.type))[0];
- for(const [label,value]of [['What needs fixing?','Prior product draft'],['Person responsible',f.actor().id],['Supervisor','22222222-2222-4222-8222-222222222222'],['Due date','2027-01-01']]){
+ for(const [label,value]of [['What needs fixing?','Prior product draft'],['Person responsible',f.actor().id],['Supervisor','22222222-2222-4222-8222-222222222222'],['Due date',FUTURE_DUE_DATE]]){
   inputFor(label).props.onChange({target:{value}});await m.settle();
  }
  m.find(n=>n.type==='input'&&n.props.type==='checkbox')[0].props.onChange({target:{checked:true}});await m.settle();
@@ -235,7 +236,7 @@ test('eligible human review reaches the original create RPC only with explicit c
 });
 test('unassigned Staff see cases and audited details but not role-protected update controls',async()=>{
  for(const role of ['owner','supervisor','developer','unassigned']){
-  const f=teamFixture(role);f.setRole(role);f.cases.push({id:'case',inspection_id:f.inspection.id,owner_id:f.inspection.owner_id,supervisor_id:'22222222-2222-4222-8222-222222222222',state:'Assigned',version:1,priority:'Normal',due_at:'2027-01-01',created_at:'2026-10-26'});
+  const f=teamFixture(role);f.setRole(role);f.cases.push({id:'case',inspection_id:f.inspection.id,owner_id:f.inspection.owner_id,supervisor_id:'22222222-2222-4222-8222-222222222222',state:'Assigned',version:1,priority:'Normal',due_at:FUTURE_DUE_DATE,created_at:'2026-10-26'});
   const m=await mount('CorrectiveActions',{user:f.actor(),onEvidence(){}},f);m.button('Details').props.onClick();await m.settle();
   assert.equal(Boolean(m.button('Save case update')),role!=='unassigned');assert.equal(f.scrolled,true);
   if(role==='unassigned')assert.match(m.text(),/Only the person responsible/);m.close();
@@ -245,7 +246,7 @@ test('unassigned Staff see cases and audited details but not role-protected upda
 test('background refresh keeps the open case history on screen instead of collapsing the panel',async()=>{
  const f=teamFixture('owner');f.notes.push({body:reviewBody('Reviewed','Reject'),inspection_id:f.inspection.id,id:'note',created_at:'2026-10-26'});
  const m=await mount('CorrectiveActions',{user:f.actor(),inspection:f.inspection,notes:f.notes},f);
- for(const [label,value] of [['What needs fixing?','Synthetic defect for refresh stability'],['Person responsible',f.actor().id],['Supervisor','22222222-2222-4222-8222-222222222222'],['Due date','2027-01-01']])await enter(m,label,value);
+ for(const [label,value] of [['What needs fixing?','Synthetic defect for refresh stability'],['Person responsible',f.actor().id],['Supervisor','22222222-2222-4222-8222-222222222222'],['Due date',FUTURE_DUE_DATE]])await enter(m,label,value);
  m.find(n=>n.type==='input'&&n.props.type==='checkbox')[0].props.onChange({target:{checked:true}});await m.settle();
  await m.find(n=>n.type==='form')[0].props.onSubmit({preventDefault(){}});await m.settle();
  assert.match(m.text(),/Synthetic case created/);
@@ -261,14 +262,14 @@ test('mounted case forms preserve explicit confirmation, audited updates and rev
  const m=await mount('CorrectiveActions',{user:f.actor(),inspection:f.inspection,notes:f.notes},f);
  async function field(label,value){const target=m.find(n=>n.type==='label'&&text(n).startsWith(label))[0];const input=nodes(target,n=>['select','textarea','input'].includes(n.type))[0];input.props.onChange({target:{value}});await m.settle()}
  await field('What needs fixing?','Synthetic confirmed defect for navigation QA');
- await field('Person responsible',f.actor().id);await field('Supervisor','22222222-2222-4222-8222-222222222222');await field('Due date','2027-01-01');await field('Due time','12:00');
+ await field('Person responsible',f.actor().id);await field('Supervisor','22222222-2222-4222-8222-222222222222');await field('Due date',FUTURE_DUE_DATE);await field('Due time','12:00');
  m.find(n=>n.type==='input'&&n.props.type==='checkbox')[0].props.onChange({target:{checked:true}});await m.settle();
  assert.equal(m.button('Create corrective action').props.disabled,false);
  await m.find(n=>n.type==='form')[0].props.onSubmit({preventDefault(){}});await m.settle();
  assert.equal(f.cases.length,1);assert.equal(f.requests.filter(x=>x.rpc==='defectrag_create_corrective_action').length,1);assert.ok(m.button('Save case update'));
  const created=f.requests.find(x=>x.rpc==='defectrag_create_corrective_action').payload;
  assert.equal(created.p_owner,f.actor().id);assert.equal(created.p_supervisor,'22222222-2222-4222-8222-222222222222');
- assert.equal(created.p_due,new Date('2027-01-01T12:00').toISOString());assert.equal(created.p_inspection,f.inspection.id);
+ assert.equal(created.p_due,new Date(`${FUTURE_DUE_DATE}T12:00`).toISOString());assert.equal(created.p_inspection,f.inspection.id);
  assert.equal(m.button('Create corrective action').props.disabled,true,'saved review cannot create a duplicate case');
  await field('Case status','Assigned');await field('What changed or was fixed?','Synthetic assignment checked');
  const update=m.find(n=>n.type==='form'&&text(n).includes('Save case update'))[0];await update.props.onSubmit({preventDefault(){}});await m.settle();
@@ -327,7 +328,7 @@ test('signed-out Staff page puts Sign in before the optional registration sectio
 
 test('inline Confirm defect now saves a structured Reviewed/Reject review and New case toggles cleanly when cases exist',async()=>{
  const f=teamFixture('owner'),savedIds=[];
- f.cases.push({id:'existing-case',inspection_id:f.inspection.id,owner_id:f.actor().id,supervisor_id:'22222222-2222-4222-8222-222222222222',state:'Open',version:1,priority:'Normal',due_at:'2027-01-01',created_at:'2026-10-26'});
+ f.cases.push({id:'existing-case',inspection_id:f.inspection.id,owner_id:f.actor().id,supervisor_id:'22222222-2222-4222-8222-222222222222',state:'Open',version:1,priority:'Normal',due_at:FUTURE_DUE_DATE,created_at:'2026-10-26'});
  const collapsed=await mount('CorrectiveActions',{user:f.actor(),inspections:[f.inspection],onSelectInspection(){}},f);
  assert.ok(collapsed.button('New case'),'shows cases first with a New case button when cases exist');
  assert.equal(collapsed.button('Create corrective action'),undefined,'wizard stays collapsed until requested');

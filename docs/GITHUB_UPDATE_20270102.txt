@@ -1,0 +1,7 @@
+# Hot-path GPU optimizations: foreground mask, fp16 bank GEMM, batched visual triage (2027-01-02)
+backend/highres.py
+backend/references.py
+backend/vision.py
+deployment/space/visual_triage_gpu.py
+docs/GITHUB_UPDATE_20270102.txt
+frontend/tests/teamNavigation.test.mjs
