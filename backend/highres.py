@@ -10,8 +10,6 @@ import threading
 import time
 import numpy as np
 from PIL import Image
-from scipy.ndimage import binary_dilation, binary_closing
-from sklearn.decomposition import PCA
 import torch
 import torch.nn.functional as F
 from transformers import AutoModel
@@ -53,29 +51,71 @@ class HighResolutionEncoder:
         return tokens, {"grid": grid, "resized": resized, "cropped": cropped, "original": (width, height)}
 
 
+def foreground_mask_tensor(tokens, grid, enabled=True):
+    """GPU/CPU-native unsupervised foreground mask (no sklearn/scipy host roundtrip)."""
+    if isinstance(tokens, torch.Tensor):
+        values = tokens.detach().float()
+    else:
+        values = torch.as_tensor(tokens, dtype=torch.float32)
+
+    num_tokens = len(values)
+    if not enabled or num_tokens == 0:
+        return torch.ones(num_tokens, device=values.device, dtype=torch.bool)
+
+    centered = values - values.mean(dim=0, keepdim=True)
+    cov = centered.T @ centered
+    max_abs = cov.abs().amax()
+    if float(max_abs) < 1e-12:
+        return torch.ones(num_tokens, device=values.device, dtype=torch.bool)
+
+    # Repeated squaring (A -> A^8) + 2 matvecs = 16 power iterations in 6 ops (no dense eigh).
+    mat = cov / max_abs
+    mat = mat @ mat
+    mat = mat / mat.abs().amax().clamp_min(1e-12)
+    mat = mat @ mat
+    mat = mat / mat.abs().amax().clamp_min(1e-12)
+    mat = mat @ mat
+
+    eigvec = mat.sum(dim=1)
+    eigvec = mat @ eigvec
+    eigvec = eigvec / eigvec.norm().clamp_min(1e-12)
+
+    component = (centered @ eigvec).reshape(grid)
+    height, width = grid
+    mask = component > 10.0
+    center = mask[int(height * 0.2) : int(height * 0.8), int(width * 0.2) : int(width * 0.8)]
+    if float(center.float().mean()) <= 0.35:
+        mask = (-component) > 10.0
+
+    # 3x3 binary_dilation(border=0) followed by 3x3 binary_closing(border=1).
+    grid_mask = mask.to(torch.float32)[None, None]
+    grid_mask = F.max_pool2d(grid_mask, kernel_size=3, stride=1, padding=1)
+    padded_dilate = F.pad(grid_mask, (1, 1, 1, 1), mode="constant", value=1.0)
+    grid_mask = F.max_pool2d(padded_dilate, kernel_size=3, stride=1, padding=0)
+    padded_erode = F.pad(1.0 - grid_mask, (1, 1, 1, 1), mode="constant", value=0.0)
+    grid_mask = 1.0 - F.max_pool2d(padded_erode, kernel_size=3, stride=1, padding=0)
+
+    flat = (grid_mask[0, 0] > 0.5).reshape(-1)
+    if float(flat.float().mean()) < 0.01:
+        return torch.ones(num_tokens, device=values.device, dtype=torch.bool)
+    return flat
+
+
 def foreground_mask(tokens, grid, enabled=True):
     """Unsupervised foreground heuristic; never reads a defect annotation."""
-    if not enabled:
-        return np.ones(len(tokens), dtype=bool)
-    values = tokens.detach().cpu().numpy() if isinstance(tokens, torch.Tensor) else np.asarray(tokens)
-    component = PCA(n_components=1, svd_solver="randomized", random_state=42).fit_transform(values).reshape(grid)
-    mask = component > 10
-    h, w = grid
-    center = mask[int(h * 0.2) : int(h * 0.8), int(w * 0.2) : int(w * 0.8)]
-    if center.mean() <= 0.35:
-        mask = -component > 10
-    mask = binary_closing(binary_dilation(mask, structure=np.ones((3, 3))), structure=np.ones((3, 3)), border_value=1)
-    if mask.mean() < 0.01:
-        return np.ones(len(tokens), dtype=bool)
-    return mask.ravel()
+    return foreground_mask_tensor(tokens, grid, enabled=enabled).cpu().numpy()
 
 
 def score_tokens(tokens, bank, mask):
     features = F.normalize(tokens.float(), dim=-1)
     raw = distances(features, bank)
-    selected = raw[torch.as_tensor(mask, device=raw.device, dtype=torch.bool)]
+    if isinstance(mask, torch.Tensor):
+        mask_tensor = mask.to(device=raw.device, dtype=torch.bool)
+    else:
+        mask_tensor = torch.as_tensor(mask, device=raw.device, dtype=torch.bool)
+    selected = raw[mask_tensor]
     score = float(selected.topk(max(1, math.ceil(len(selected) * 0.01))).values.mean())
-    raw = raw.masked_fill(~torch.as_tensor(mask, device=raw.device, dtype=torch.bool), 0)
+    raw = raw.masked_fill(~mask_tensor, 0)
     return raw.cpu().numpy(), score
 
 
@@ -140,7 +180,10 @@ class HighResolutionDetector:
                 raise ModelUnavailable("High-resolution memory checksum mismatch")
             with np.load(path, allow_pickle=False) as saved:
                 bank = saved["patches"].astype("float32")
-            self.banks[category] = F.normalize(torch.from_numpy(bank).to(encoder.device), dim=-1)
+            bank_tensor = F.normalize(torch.from_numpy(bank).to(encoder.device), dim=-1)
+            if encoder.device.type == "cuda":
+                bank_tensor = bank_tensor.half()
+            self.banks[category] = bank_tensor
         return card, self.banks[category]
 
     def predict(self, image, category):
@@ -154,11 +197,12 @@ class HighResolutionDetector:
                 torch.cuda.reset_peak_memory_stats()
             inference = time.perf_counter()
             tokens, geometry = encoder.encode(image)
-            mask = foreground_mask(tokens, geometry["grid"])
+            mask = foreground_mask_tensor(tokens, geometry["grid"])
             raw, score = score_tokens(tokens, bank, mask)
             if encoder.device.type == "cuda":
                 torch.cuda.synchronize()
             elapsed = (time.perf_counter() - inference) * 1000
+            foreground_fraction = float(mask.float().mean())
             threshold, margin = card["threshold"], card["uncertainty_margin"]
             verdict = "Uncertain" if abs(score - threshold) <= margin else "Anomalous" if score >= threshold else "Good"
             preview = image.copy()
@@ -182,7 +226,7 @@ class HighResolutionDetector:
                 "localization": f"{geometry['grid'][0]} x {geometry['grid'][1]} DINOv2 patch distances with PCA foreground heuristic; interpolated, not supervised segmentation",
                 "scope": "VisA appearance anomaly screening; operator-selected category is not verified; foreground heuristic can fail.",
                 "calibration": card["calibration"],
-                "foreground_fraction": float(mask.mean()),
+                "foreground_fraction": foreground_fraction,
                 "profile": self.profile_name,
             }
             references = self.references(category, tokens, mask)

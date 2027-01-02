@@ -88,38 +88,45 @@ def is_available() -> bool:
     return VLM_MODEL is not None and VLM_PROCESSOR is not None
 
 
-def _ask_one(
+def _ask_batch(
     category: str,
-    question: str,
-    options: dict[str, str],
+    items: list[tuple[str, dict[str, str]]],
     query_image: Image.Image,
     ref_image: Image.Image | None,
-) -> dict[str, Any]:
-    images: list[Image.Image] = []
-    user_content: list[dict[str, Any]] = []
+) -> list[dict[str, Any]]:
+    """Run one or more inspection questions against the same image pair in a single batched generate()."""
+    prompt_texts: list[str] = []
+    batch_images: list[list[Image.Image]] = []
 
-    if ref_image is not None:
-        images.append(ref_image)
-        user_content.append({"type": "text", "text": "Reference normal photo:"})
+    for question, options in items:
+        images: list[Image.Image] = []
+        user_content: list[dict[str, Any]] = []
+        if ref_image is not None:
+            images.append(ref_image)
+            user_content.append({"type": "text", "text": "Reference normal photo:"})
+            user_content.append({"type": "image"})
+
+        images.append(query_image)
+        user_content.append({"type": "text", "text": "Inspection photo:"})
         user_content.append({"type": "image"})
+        prompt_body = format_question_prompt(category, question, options, has_reference=ref_image is not None)
+        user_content.append({"type": "text", "text": prompt_body})
 
-    images.append(query_image)
-    user_content.append({"type": "text", "text": "Inspection photo:"})
-    user_content.append({"type": "image"})
-    prompt_body = format_question_prompt(category, question, options, has_reference=ref_image is not None)
-    user_content.append({"type": "text", "text": prompt_body})
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": user_content},
+        ]
+        prompt_text = VLM_PROCESSOR.apply_chat_template(
+            messages,
+            tokenize=False,
+            add_generation_prompt=True,
+            enable_thinking=False,
+        )
+        prompt_texts.append(prompt_text)
+        batch_images.append(images)
 
-    messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": user_content},
-    ]
-    prompt_text = VLM_PROCESSOR.apply_chat_template(
-        messages,
-        tokenize=False,
-        add_generation_prompt=True,
-        enable_thinking=False,
-    )
-    inputs = VLM_PROCESSOR(text=[prompt_text], images=images, return_tensors="pt")
+    VLM_PROCESSOR.tokenizer.padding_side = "left"
+    inputs = VLM_PROCESSOR(text=prompt_texts, images=batch_images, padding=True, return_tensors="pt")
     inputs = {key: value.to("cuda") for key, value in inputs.items()}
     input_len = inputs["input_ids"].shape[1]
 
@@ -130,17 +137,33 @@ def _ask_one(
         use_cache=True,
         pad_token_id=VLM_PROCESSOR.tokenizer.pad_token_id,
     )
-    generated_ids = output_ids[0, input_len:]
-    raw_output = VLM_PROCESSOR.tokenizer.decode(generated_ids, skip_special_tokens=True).strip()
-    letter, choice_text, json_valid = parse_vlm_choice(raw_output, options)
+    generated_ids = output_ids[:, input_len:]
+    decoded_list = VLM_PROCESSOR.tokenizer.batch_decode(generated_ids, skip_special_tokens=True)
 
-    return {
-        "question": question,
-        "answer": letter,
-        "choice": choice_text,
-        "json_valid": json_valid,
-        "raw_output": raw_output,
-    }
+    results: list[dict[str, Any]] = []
+    for (question, options), raw_text in zip(items, decoded_list):
+        raw_output = raw_text.strip()
+        letter, choice_text, json_valid = parse_vlm_choice(raw_output, options)
+        results.append(
+            {
+                "question": question,
+                "answer": letter,
+                "choice": choice_text,
+                "json_valid": json_valid,
+                "raw_output": raw_output,
+            }
+        )
+    return results
+
+
+def _ask_one(
+    category: str,
+    question: str,
+    options: dict[str, str],
+    query_image: Image.Image,
+    ref_image: Image.Image | None,
+) -> dict[str, Any]:
+    return _ask_batch(category, [(question, options)], query_image, ref_image)[0]
 
 
 @spaces.GPU(duration=60)
@@ -176,17 +199,12 @@ def run_visual_triage_gpu(
     should_detail = defect_detected or verdict in ("Anomalous", "Uncertain")
     if should_detail:
         defect_options = PRODUCT_DEFECT_OPTIONS.get(category, DEFAULT_DEFECT_OPTIONS)
-        type_check = _ask_one(
+        type_check, loc_check = _ask_batch(
             category,
-            "There is a defect in the object. What is the type of the defect?",
-            defect_options,
-            query_image,
-            ref_image,
-        )
-        loc_check = _ask_one(
-            category,
-            "There is a defect in the object. Where is the defect?",
-            LOCATION_OPTIONS,
+            [
+                ("There is a defect in the object. What is the type of the defect?", defect_options),
+                ("There is a defect in the object. Where is the defect?", LOCATION_OPTIONS),
+            ],
             query_image,
             ref_image,
         )
