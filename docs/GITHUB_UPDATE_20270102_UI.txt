@@ -1,0 +1,13 @@
+# Antigravity Bento UI, Liquid Glass Floating Tab Switcher, and UX polish (2027-01-02)
+docs/GITHUB_UPDATE_20270102_UI.txt
+frontend/src/InspectionViewer.jsx
+frontend/src/LiquidTabSwitcher.jsx
+frontend/src/ReviewForm.jsx
+frontend/src/TeamWorkspace.jsx
+frontend/src/Tutorial.jsx
+frontend/src/bento.css
+frontend/src/liquidTabs.css
+frontend/src/main.jsx
+frontend/src/microInteractions.mjs
+frontend/src/tokens.css
+frontend/tests/liquidTabs.test.mjs

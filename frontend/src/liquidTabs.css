@@ -1,0 +1,458 @@
+/* Standalone Liquid Glass Floating Tab Switcher.
+   - tone="dark": dark smoked-glass floating dock (industrial optical glass).
+   - tone="subtle": calm frosted fluid switcher for inline bento cards.
+   Separates .lt-capsule-pos (60fps rAF spring translate3d + width, zero CSS transition)
+   from .lt-capsule-lens (tactile scale 1.05 + backdrop brightness/contrast lift). */
+
+.lt-dock {
+  display: inline-flex;
+  align-items: center;
+  max-width: calc(100vw - 24px);
+  padding: 5px;
+  border-radius: 999px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+/* Adaptive optical glass: frosted light glass in light mode, dark smoked glass in dark mode */
+.lt-tone-adaptive {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(17, 19, 23, 0.1);
+  box-shadow:
+    0 10px 28px -6px rgba(17, 19, 23, 0.11),
+    0 2px 6px rgba(17, 19, 23, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+
+:root.dark .lt-tone-adaptive {
+  background: rgba(14, 17, 22, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.34),
+    0 2px 6px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.lt-tone-adaptive .lt-capsule-lens {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 1),
+    inset 0 -1px 0.5px rgba(17, 19, 23, 0.06),
+    0 3px 10px rgba(17, 19, 23, 0.1);
+}
+
+.lt-tone-adaptive .lt-capsule-lens[data-scrubbing="true"] {
+  transform: scale(1.07);
+  background: #ffffff;
+  backdrop-filter: blur(16px) saturate(160%) brightness(1.06) contrast(1.05);
+  -webkit-backdrop-filter: blur(16px) saturate(160%) brightness(1.06) contrast(1.05);
+  box-shadow:
+    inset 0 1px 0.5px #ffffff,
+    0 5px 14px rgba(17, 19, 23, 0.14);
+}
+
+:root.dark .lt-tone-adaptive .lt-capsule-lens {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0.5px rgba(0, 0, 0, 0.45),
+    0 4px 12px rgba(0, 0, 0, 0.34);
+}
+
+:root.dark .lt-tone-adaptive .lt-capsule-lens[data-scrubbing="true"] {
+  transform: scale(1.07);
+  background: rgba(255, 255, 255, 0.17);
+  backdrop-filter: blur(16px) saturate(160%) brightness(1.15) contrast(1.08);
+  -webkit-backdrop-filter: blur(16px) saturate(160%) brightness(1.15) contrast(1.08);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.58),
+    inset 0 -1px 0.5px rgba(0, 0, 0, 0.5),
+    0 6px 16px rgba(0, 0, 0, 0.42);
+}
+
+.lt-tone-adaptive .lt-tab {
+  color: rgba(17, 19, 23, 0.6);
+}
+
+.lt-tone-adaptive .lt-tab:hover {
+  color: rgba(17, 19, 23, 0.9);
+}
+
+.lt-tone-adaptive .lt-tab.is-active {
+  color: #111317;
+  font-weight: 600;
+}
+
+.lt-tone-adaptive .lt-tab:focus-visible {
+  outline: 2px solid #111317;
+  outline-offset: -2px;
+}
+
+.lt-tone-adaptive .lt-badge {
+  background: rgba(17, 19, 23, 0.08);
+  color: #111317;
+}
+
+.lt-tone-adaptive .lt-tab.is-active .lt-badge {
+  background: #111317;
+  color: #ffffff;
+}
+
+:root.dark .lt-tone-adaptive .lt-tab {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+:root.dark .lt-tone-adaptive .lt-tab:hover {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+:root.dark .lt-tone-adaptive .lt-tab.is-active {
+  color: #ffffff;
+}
+
+:root.dark .lt-tone-adaptive .lt-tab:focus-visible {
+  outline: 2px solid #ffffff;
+}
+
+:root.dark .lt-tone-adaptive .lt-badge {
+  background: rgba(246, 196, 83, 0.24);
+  color: #f6c453;
+}
+
+:root.dark .lt-tone-adaptive .lt-tab.is-active .lt-badge {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* Dark smoked-glass floating dock (exact industrial optical glass spec) */
+.lt-tone-dark {
+  background: rgba(14, 17, 22, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.26),
+    0 2px 6px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+/* Calm fluid frosted-glass tone for inline bento cards (not flashy) */
+.lt-tone-subtle {
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 2px rgba(17, 19, 23, 0.04);
+  backdrop-filter: blur(12px) saturate(130%);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+}
+
+:root.dark .lt-tone-subtle {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.lt-dock.lt-floating {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 48;
+}
+
+.lt-dock.lt-floating-top {
+  top: 12px;
+}
+
+.lt-dock.lt-floating-bottom {
+  bottom: max(18px, env(safe-area-inset-bottom, 18px));
+}
+
+.lt-dock.lt-inline {
+  position: relative;
+}
+
+.lt-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: 999px;
+}
+
+.lt-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Outer positioner: driven strictly by 60fps rAF spring (NO CSS transition on transform/width!) */
+.lt-capsule-pos {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  will-change: transform, width;
+}
+
+.lt-capsule-pos[data-ready="true"] {
+  opacity: 1;
+}
+
+/* Inner optical glass lens: handles tactile press & scrub magnification cleanly */
+.lt-capsule-lens {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  transform: scale(1);
+  transform-origin: center center;
+  transition:
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    backdrop-filter 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    -webkit-backdrop-filter 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+
+/* Dark optical glass capsule */
+.lt-tone-dark .lt-capsule-lens {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0.5px rgba(0, 0, 0, 0.45),
+    0 4px 12px rgba(0, 0, 0, 0.34);
+}
+
+.lt-tone-dark .lt-capsule-lens[data-scrubbing="true"] {
+  transform: scale(1.07);
+  background: rgba(255, 255, 255, 0.17);
+  backdrop-filter: blur(16px) saturate(160%) brightness(1.15) contrast(1.08);
+  -webkit-backdrop-filter: blur(16px) saturate(160%) brightness(1.15) contrast(1.08);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.58),
+    inset 0 -1px 0.5px rgba(0, 0, 0, 0.5),
+    0 6px 16px rgba(0, 0, 0, 0.42);
+}
+
+/* Subtle fluid glass capsule for inline cards */
+.lt-tone-subtle .lt-capsule-lens {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 3px rgba(17, 19, 23, 0.08),
+    0 4px 10px -2px rgba(17, 19, 23, 0.06);
+}
+
+.lt-tone-subtle .lt-capsule-lens[data-scrubbing="true"] {
+  transform: scale(1.04);
+  background: #ffffff;
+  backdrop-filter: blur(14px) saturate(150%) brightness(1.05) contrast(1.04);
+  -webkit-backdrop-filter: blur(14px) saturate(150%) brightness(1.05) contrast(1.04);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 3px 10px rgba(17, 19, 23, 0.12);
+}
+
+:root.dark .lt-tone-subtle .lt-capsule-lens {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.3),
+    0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.lt-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: color 120ms ease-out;
+}
+
+/* Dark tone labels */
+.lt-tone-dark .lt-tab {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.lt-tone-dark .lt-tab:hover {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.lt-tone-dark .lt-tab.is-active {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.lt-tone-dark .lt-tab:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -2px;
+}
+
+/* Subtle tone labels */
+.lt-tone-subtle .lt-tab {
+  color: var(--muted-fg);
+}
+
+.lt-tone-subtle .lt-tab:hover {
+  color: var(--foreground);
+}
+
+.lt-tone-subtle .lt-tab.is-active {
+  color: var(--heading);
+  font-weight: 600;
+}
+
+.lt-tone-subtle .lt-tab:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.lt-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-0.5px);
+}
+
+.lt-label {
+  letter-spacing: -0.01em;
+}
+
+.lt-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.lt-tone-dark .lt-badge {
+  background: rgba(246, 196, 83, 0.24);
+  color: #f6c453;
+}
+
+.lt-tone-dark .lt-tab.is-active .lt-badge {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.lt-tone-subtle .lt-badge {
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  color: var(--muted-fg);
+}
+
+.lt-tone-subtle .lt-tab.is-active .lt-badge {
+  background: color-mix(in srgb, var(--foreground) 11%, transparent);
+  color: var(--heading);
+}
+
+/* Reduced motion: instant jump without sliding or scaling */
+@media (prefers-reduced-motion: reduce) {
+  .lt-capsule-lens,
+  .lt-capsule-lens[data-scrubbing="true"],
+  .lt-tab {
+    transition: none !important;
+    transform: scale(1) !important;
+  }
+}
+
+/* High-contrast fallback: solid fills and crisp borders */
+@media (prefers-contrast: more) {
+  .lt-tone-dark {
+    background: #0a0c10;
+    border: 2px solid #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .lt-tone-dark .lt-capsule-lens,
+  .lt-tone-dark .lt-capsule-lens[data-scrubbing="true"] {
+    background: #ffffff;
+    border: 2px solid #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .lt-tone-dark .lt-tab {
+    color: #e2e8f0;
+  }
+
+  .lt-tone-dark .lt-tab.is-active {
+    color: #0a0c10;
+  }
+
+  .lt-tone-subtle {
+    background: var(--card);
+    border: 2px solid var(--foreground);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .lt-tone-subtle .lt-capsule-lens {
+    background: var(--foreground);
+    box-shadow: none;
+  }
+
+  .lt-tone-subtle .lt-tab.is-active {
+    color: var(--background);
+  }
+}
+
+@media (max-width: 680px) {
+  .lt-dock.lt-floating-top {
+    top: 60px;
+    padding: 4px;
+  }
+
+  .lt-tab {
+    padding: 0 11px;
+    font-size: 13px;
+    gap: 5px;
+  }
+}
+
+@media (max-width: 430px) {
+  .lt-tab {
+    padding: 0 9px;
+    font-size: 12.5px;
+    gap: 4px;
+  }
+
+  .lt-badge {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    font-size: 11px;
+  }
+}
